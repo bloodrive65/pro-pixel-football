@@ -7,15 +7,38 @@ AI agents: don't build a system whose questions are still open. Ask the owner fi
 
 - 2026-12-05: Art style is 16-bit pixel art, 2D sprites, 3/4 top-down camera (see DESIGN.md).
 - 2026-12-05: Engine is Unity 6 (URP 2D). Repo is private on GitHub.
+- 2026-12-05: **Title: Pro Pixel Football.**
+- 2026-12-05: **Pro league only.** 32 fictional teams, ~53-man rosters, 2 conferences × 4 divisions × 4 teams, 17-game season, 7-team-per-conference playoffs.
+- 2026-12-05: **Windows only** for now. **Controller support is a top priority** (owner uses PS5 controllers). Keyboard fully supported too.
+- 2026-12-05: Button prompts: eggboycolor "Pixel Gamepad Buttons" (CC BY 4.0, credit required) for PlayStation/Xbox/Switch; Kenney "Input Prompts Pixel 16×" (CC0) for keyboard/mouse. Prompts switch automatically to whatever device was last used.
+- 2026-12-05: Yes to all systems in sections 2–8 below.
+- 2026-12-05: **Pause and take control anywhere:** any sim or mode (single play, drive, game, week, season) can be paused at any moment; the user can jump in to play, switch to coach mode or watch mode, and hand back to the sim, then continue.
+- 2026-12-05: **Randomized people:** every player, coach, mascot (1 per team) and crowd member is generated once as a default; the user can re-randomize any of them (single person, a team, or the whole league) from the editors in menus. Not allowed during an active game.
+- 2026-12-05: **Saves:** stored locally, auto-saved after every game, roster/editor change, sim step and franchise milestone, plus manual save slots. See "Save system" below.
+- 2026-12-05: Rosters/teams/leagues also exportable/importable as CSV (opens in Excel or Google Sheets) and JSON.
+
+## UI rules (non-negotiable)
+
+The owner found the reference games' menus sluggish: delayed controller input, needing to press confirm twice or more, and not knowing whether a change was being made. This game must avoid all of that:
+
+1. **Instant response.** Menu actions fire on the button *press* (not release), within the same frame. No menu animation ever blocks input.
+2. **One press = one action.** Never require a double press. No dropped inputs; no accidental repeats (hold-to-repeat only for scrolling, with a clear initial delay).
+3. **Always show the mode.** Viewing vs. editing is unmistakable: an "EDITING" banner, a highlighted field, and a different cursor color while a value is being changed.
+4. **Show unsaved changes.** A marker (e.g. ● Unsaved) appears as soon as anything changes; leaving asks "Save / Discard / Keep editing".
+5. **Confirm destructive actions** (re-randomize, delete, reset) with a single clear prompt showing exactly what will change.
+6. **Button prompt bar** at the bottom of every screen shows what each button does right now, using icons for the active device.
+7. **Same layout on controller and keyboard;** mouse works too.
+
+## Save system
+
+- Location: a `Saves/` folder next to the game's .exe (portable). If that folder can't be written (e.g. installed under Program Files), fall back to `Documents/My Games/Pro Pixel Football/`. The game shows the save location in Settings with an "Open folder" button.
+- Format: readable JSON files (league, teams, players, schedule, stats), plus CSV export/import for spreadsheet editing.
+- Auto-save triggers: after each game, after each sim step, after roster/editor changes are saved, at franchise milestones (week end, playoffs, draft, new season). Writes are atomic (write temp file, then swap) and keep the last 3 auto-save backups so a crash never corrupts a save.
 
 ## 1. Big picture (answer first; everything else depends on these)
 
-- [ ] Pro league, college, or both (like Legend Bowl and College Bowl being separate games)?
-- [ ] How many teams? (Legend Bowl has 32.) Conferences/divisions?
-- [ ] How many players per roster (e.g. 53 pro / 85 college)?
-- [ ] Which platforms first: Windows only, or controller-friendly for Steam Deck too?
 - [ ] Sell it someday (Steam/itch.io), or personal project for now?
-- [ ] Final title (working title "Football Sim").
+- [ ] Conference and division names, and the 32 team cities/names/colors (can be auto-generated, then edited).
 
 ## 2. Teams, players, coaches
 
@@ -94,3 +117,14 @@ AI agents: don't build a system whose questions are still open. Ask the owner fi
 - **Freesound.org**: sounds under per-file licenses (prefer CC0).
 - **Pixel fonts**: Google Fonts and itch.io (check the license).
 - Log every third-party asset in `docs/CREDITS.md` with its source URL and license.
+
+## Recommended art approach (original, free, versatile)
+
+- **People (players, coaches, refs, crowd, mascots):** our own modular "paper doll" pixel sprites. One base body per role, with separate layers for skin tone, face, hair, helmet, jersey, pants, socks, gloves, visor and so on. Team colors come from a palette swap. This one system powers randomization, the editors and all 32 teams, with no licensing risk.
+- **Mascots:** a set of original mascot templates (animals and characters) recolored per team; one assigned per team, re-randomizable.
+- **Crowd:** tiny 8–12 px fan sprites built from the same layers, tiled across the stands with random colors and simple cheer animations.
+- **Field, stadium, UI:** drawn and generated in-house; Kenney CC0 packs for placeholder UI.
+- **Button prompts:** eggboycolor (CC BY 4.0) + Kenney Input Prompts Pixel 16× (CC0).
+- **Sound effects:** made in ChipTone/jsfxr (we own them); crowd ambience from Freesound CC0 only.
+- **Music:** original chiptune/rock made in BeepBox or FamiStudio.
+- **Fonts:** a pixel font under CC0 or SIL Open Font License.

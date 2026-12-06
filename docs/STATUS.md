@@ -9,7 +9,7 @@ Each row links to its GitHub Issue for detail.
 
 | Feature | Status | Issue | Notes |
 |---|---|---|---|
-| Unity project set up (Unity 6, URP) | Done | — | Product name "Football Sim", company "Bloody Dragon" |
+| Unity project set up (Unity 6, URP) | Done | — | Product name "Pro Pixel Football", company "Bloody Dragon" |
 | GitHub repo with LFS and agent docs | Done | — | This repo |
 | Regulation practice field | Planned | #1 | Pixel-art field, 120 × 53⅓ yards, yard lines, hash marks, end zones |
 | Placeholder player sprites | Planned | #2 | 11 offense, 11 defense; simple colored pixel sprites |

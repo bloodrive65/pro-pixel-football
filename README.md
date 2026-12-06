@@ -1,4 +1,4 @@
-# Football Sim (working title)
+# Pro Pixel Football
 
 A fun, semi-serious American football sim made in Unity 6 and Blender by Bloody Dragon (bloodrive65).
 

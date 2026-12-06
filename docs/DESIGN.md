@@ -31,10 +31,8 @@ Pick a play → snap → play it out → see the result → next down.
 
 ## Open questions
 
-- **Final title:** TBD (working title "Football Sim").
-- **Level:** pro league, college, or both? TBD
-- **Controls:** keyboard and controller from the start? TBD
-- **Modes for version 1:** exhibition only, or season too? TBD
+See docs/GAME_PLAN.md.
+
 
 ## Field reference
 

@@ -4,7 +4,7 @@ Read this file first, then `docs/STATUS.md`, `docs/DESIGN.md` and `docs/GAME_PLA
 
 ## The project
 
-- **Game:** a fun, semi-serious American football sim in the spirit of College Bowl and Legend Bowl. Working title: "Football Sim" (final title not chosen).
+- **Game:** a fun, semi-serious American football sim in the spirit of College Bowl and Legend Bowl. Official title: **Pro Pixel Football**. Pro league only (32 teams, ~53-man rosters), Windows, full controller support.
 - **Engine:** Unity 6 (6000.x), Universal Render Pipeline (URP).
 - **Art style:** 16-bit pixel art, 2D sprites, 3/4 top-down camera (inspired by Legend Bowl / College Bowl; original art only). See `docs/DESIGN.md`.
 - **Art tools:** a pixel editor (Aseprite or similar) for sprites; source files in `Art/`, exported PNGs in `Assets/Sprites/`. Blender 5.3 is optional, for reference renders only.

@@ -6,7 +6,8 @@ Read this file first, then `docs/STATUS.md` and `docs/DESIGN.md`, before changin
 
 - **Game:** a fun, semi-serious American football sim in the spirit of College Bowl and Legend Bowl. Working title: "Football Sim" (final title not chosen).
 - **Engine:** Unity 6 (6000.x), Universal Render Pipeline (URP).
-- **Art tool:** Blender 5.3. Source `.blend` files live in `Art/`; exported `.fbx` files go in `Assets/Models/`.
+- **Art style:** 16-bit pixel art, 2D sprites, 3/4 top-down camera (inspired by Legend Bowl / College Bowl; original art only). See `docs/DESIGN.md`.
+- **Art tools:** a pixel editor (Aseprite or similar) for sprites; source files in `Art/`, exported PNGs in `Assets/Sprites/`. Blender 5.3 is optional, for reference renders only.
 - **Owner:** bloodrive65 (Bloody Dragon). Company name in Unity: Bloody Dragon.
 
 ## Rules
@@ -26,13 +27,13 @@ Assets/
   Scenes/        Unity scenes
   Scripts/       C# game code, by area
   Editor/        Editor tools and menu items (Football → ...)
-  Models/        .fbx exported from Blender
+  Sprites/       pixel-art PNGs (Point filter, no compression)
   Materials/
   Textures/
   Audio/
   Prefabs/
   Data/          ScriptableObjects: teams, players, playbooks
-Art/             Blender source files (.blend)
+Art/             source art files (.aseprite, .psd, optional .blend)
 docs/            DESIGN.md, STATUS.md, notes
 ```
 

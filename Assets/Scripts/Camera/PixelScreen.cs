@@ -22,13 +22,14 @@ namespace ProPixelFootball
 
         public Preset[] Presets =
         {
-            new Preset("Close", 384, 216),
-            new Preset("Game", 480, 270),
-            new Preset("Wide", 640, 360),
-            new Preset("Full field", 1280, 720),
+            new Preset("Close", 256, 144),
+            new Preset("Game", 320, 180),
+            new Preset("Wide", 480, 270),
+            new Preset("Extra wide", 640, 360),
+            new Preset("Full field", 2400, 1350),
         };
 
-        [Tooltip("Which preset to start with (0 = Close, 1 = Game, 2 = Wide, 3 = Full field).")]
+        [Tooltip("Which preset to start with (0 = Close, 1 = Game, 2 = Wide, 3 = Extra wide, 4 = Full field).")]
         public int StartPreset = 1;
 
         public Color LetterboxColor = Color.black;

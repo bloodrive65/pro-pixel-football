@@ -5,14 +5,17 @@ namespace ProPixelFootball
     /// <summary>
     /// Real football measurements and the mapping from field yards to Unity world units.
     ///
-    /// The view is a 16-bit style 3/4 camera (like Legend Bowl / College Bowl):
-    ///   - The field runs left to right on screen.
-    ///   - Along the field (X): 8 pixels per yard.
-    ///   - Across the field (Y): 6 pixels per yard (squashed to fake the tilted camera).
-    ///   - 8 pixels = 1 Unity unit, so 1 world unit = 1 yard along X and 0.75 yard across Y.
+    /// View (matches the Legend Bowl / College Bowl style):
+    ///   - The field runs UP the screen; the offense moves toward the top.
+    ///   - The camera is close: about 17-18 yards of field top to bottom at the default zoom.
+    ///   - 10 pixels per yard in both directions, 10 pixels = 1 Unity unit, so 1 world unit = 1 yard.
+    ///   - Players and objects are drawn standing up (3/4 view), so their sprites rise up the screen
+    ///     from the spot where their feet touch the field.
     ///
-    /// Field coordinates in yards: X = 0 at the back of the left end zone, 120 at the back of the right one.
-    /// Y = 0 at the bottom sideline, 53.33 at the top sideline.
+    /// Field coordinates in yards:
+    ///   along  = 0 at the back of the bottom end zone, 120 at the back of the top end zone.
+    ///   across = 0 at the left sideline, 53.33 at the right sideline.
+    /// World (0, 0) is the center of the 50-yard line.
     /// </summary>
     public static class FieldSpace
     {
@@ -23,35 +26,33 @@ namespace ProPixelFootball
         public const float ProHashFromSideline = 70.75f / 3f; // 70 ft 9 in
 
         // Pixel art scale
-        public const int PixelsPerYardX = 8;
-        public const int PixelsPerYardY = 6;
-        public const int PixelsPerUnit = 8;
-        public const float DepthSquash = (float)PixelsPerYardY / PixelsPerYardX; // 0.75
+        public const int PixelsPerYard = 10;
+        public const int PixelsPerUnit = 10;
 
-        // Texture margins around the playing surface (sideline/team area)
-        public const int MarginYardsX = 5;
-        public const int MarginYardsY = 6;
+        // Texture margins around the playing surface (sideline / team area)
+        public const int MarginYardsAcross = 6;
+        public const int MarginYardsAlong = 6;
 
-        public static int FieldPixelsX => Mathf.RoundToInt(FieldLength * PixelsPerYardX);   // 960
-        public static int FieldPixelsY => Mathf.RoundToInt(FieldWidth * PixelsPerYardY);    // 320
-        public static int MarginPixelsX => MarginYardsX * PixelsPerYardX;                   // 40
-        public static int MarginPixelsY => MarginYardsY * PixelsPerYardY;                   // 36
-        public static int TexturePixelsX => FieldPixelsX + 2 * MarginPixelsX;               // 1040
-        public static int TexturePixelsY => FieldPixelsY + 2 * MarginPixelsY;               // 392
+        public static int FieldPixelsAcross => Mathf.RoundToInt(FieldWidth * PixelsPerYard);   // 533
+        public static int FieldPixelsAlong => Mathf.RoundToInt(FieldLength * PixelsPerYard);   // 1200
+        public static int MarginPixelsAcross => MarginYardsAcross * PixelsPerYard;             // 60
+        public static int MarginPixelsAlong => MarginYardsAlong * PixelsPerYard;               // 60
+        public static int TextureWidth => FieldPixelsAcross + 2 * MarginPixelsAcross;          // 653
+        public static int TextureHeight => FieldPixelsAlong + 2 * MarginPixelsAlong;           // 1320
 
-        /// <summary>Converts field yards to a world position (midfield center = 0,0).</summary>
-        public static Vector3 ToWorld(float yardX, float yardY, float z = 0f)
+        /// <summary>Converts field yards to a world position (center of the 50 = 0,0).</summary>
+        public static Vector3 ToWorld(float along, float across, float z = 0f)
         {
-            return new Vector3(yardX - FieldLength * 0.5f, (yardY - FieldWidth * 0.5f) * DepthSquash, z);
+            return new Vector3(across - FieldWidth * 0.5f, along - FieldLength * 0.5f, z);
         }
 
-        /// <summary>Converts a world position back to field yards.</summary>
+        /// <summary>Converts a world position back to field yards (x = along, y = across).</summary>
         public static Vector2 ToYards(Vector3 world)
         {
-            return new Vector2(world.x + FieldLength * 0.5f, world.y / DepthSquash + FieldWidth * 0.5f);
+            return new Vector2(world.y + FieldLength * 0.5f, world.x + FieldWidth * 0.5f);
         }
 
-        /// <summary>Rounds a world position to the nearest whole screen pixel so sprites stay crisp.</summary>
+        /// <summary>Rounds a world position to the nearest whole pixel so sprites stay crisp.</summary>
         public static Vector3 SnapToPixel(Vector3 world)
         {
             float p = PixelsPerUnit;

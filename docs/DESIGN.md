@@ -21,10 +21,13 @@ Match the general look of Legend Bowl and College Bowl (Super Pixel Games): **16
 
 ## Screen and scale (technical)
 
-- Field runs left to right. 8 px per yard along the field, 6 px per yard across it (fakes the 3/4 tilt). 8 px = 1 Unity unit.
-- `FieldSpace.ToWorld(yardX, yardY)` converts field yards to world positions. Use it for every object placed on the field.
-- The game renders at a low resolution (`PixelScreen` presets: 384×216, 480×270, 640×360, 1280×720) and scales up by whole numbers, so pixels stay square and sharp.
-- All pixel art: Point filter, no compression, 8 pixels per unit.
+- Matches the Legend Bowl / College Bowl idea: the field runs **up the screen**. The camera sits behind the offense, which always moves toward the top of the screen, and follows the ball.
+- 10 px per yard in both directions. 10 px = 1 Unity unit, so **1 unit = 1 yard**.
+- `FieldSpace.ToWorld(along, across)` converts field yards to world positions (along = 0 at the bottom end line, 120 at the top). Use it for every object placed on the field.
+- The 3/4 look comes from the art, not the field: players, coaches, refs and posts are drawn standing upright, seen slightly from above. Things lower on the screen draw in front.
+- Default game view is 320×180 (about 32 yards across, 18 yards deep), scaled up by whole numbers (×6 at 1080p) so pixels stay square. Presets: 256×144, 320×180, 480×270, 640×360, full field.
+- Planned: on change of possession the view flips so the user's offense always goes up (issue #4).
+- All pixel art: Point filter, no compression, 10 pixels per unit.
 
 ## Pillars
 

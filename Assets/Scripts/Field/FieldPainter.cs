@@ -6,233 +6,220 @@ namespace ProPixelFootball
     [System.Serializable]
     public class FieldStyle
     {
-        public Color32 GrassLight = new Color32(76, 154, 62, 255);
-        public Color32 GrassDark = new Color32(66, 138, 54, 255);
-        public Color32 Surround = new Color32(52, 112, 46, 255);
-        public Color32 Lines = new Color32(242, 242, 236, 255);
-        public Color32 LeftEndZone = new Color32(30, 62, 140, 255);
-        public Color32 RightEndZone = new Color32(150, 32, 44, 255);
-        public Color32 EndZoneText = new Color32(242, 242, 236, 255);
+        public Color32 GrassLight = new Color32(92, 150, 64, 255);
+        public Color32 GrassDark = new Color32(82, 138, 58, 255);
+        public Color32 Surround = new Color32(64, 112, 48, 255);
+        public Color32 Lines = new Color32(236, 238, 226, 255);
+        public Color32 BottomEndZone = new Color32(30, 62, 140, 255);
+        public Color32 TopEndZone = new Color32(150, 32, 44, 255);
+        public Color32 EndZoneText = new Color32(236, 238, 226, 255);
         public Color32 Pylon = new Color32(255, 122, 0, 255);
-        public Color32 MidfieldLogoFill = new Color32(40, 96, 40, 255);
-        public string LeftEndZoneText = "HOME";
-        public string RightEndZoneText = "AWAY";
+        public Color32 MidfieldLogoFill = new Color32(58, 104, 46, 255);
+        public string BottomEndZoneText = "HOME";
+        public string TopEndZoneText = "AWAY";
         public string MidfieldText = "PPF";
         public bool ProHashMarks = true;
     }
 
     /// <summary>
-    /// Draws a regulation football field as 16-bit pixel art.
+    /// Draws a regulation football field as 16-bit pixel art, running up the screen.
     /// 120 x 53 1/3 yards, 10-yard end zones, yard lines every 5, numbers every 10,
     /// 1-yard ticks at the sidelines and hash marks, 2-yard try lines and pylons.
+    /// Texture: x = across the field (left to right), y = along the field (bottom to top).
     /// </summary>
     public static class FieldPainter
     {
-        const int PX = FieldSpace.PixelsPerYardX;
-        const int PY = FieldSpace.PixelsPerYardY;
+        const int P = FieldSpace.PixelsPerYard;
 
         public static PixelCanvas PaintField(FieldStyle s)
         {
-            int mx = FieldSpace.MarginPixelsX, my = FieldSpace.MarginPixelsY;
-            int fw = FieldSpace.FieldPixelsX, fh = FieldSpace.FieldPixelsY;
-            var c = new PixelCanvas(FieldSpace.TexturePixelsX, FieldSpace.TexturePixelsY, s.Surround);
-            int W = c.Width;
+            int mx = FieldSpace.MarginPixelsAcross, my = FieldSpace.MarginPixelsAlong;
+            int fw = FieldSpace.FieldPixelsAcross, fl = FieldSpace.FieldPixelsAlong;
+            var c = new PixelCanvas(FieldSpace.TextureWidth, FieldSpace.TextureHeight, s.Surround);
 
-            // Grass: 5-yard mowing stripes, with subtle pixel speckle for a 16-bit feel.
+            // Grass: 5-yard mowing bands plus 16-bit style speckle.
             for (int y = 0; y < c.Height; y++)
-                for (int x = 0; x < W; x++)
+                for (int x = 0; x < c.Width; x++)
                 {
                     int fx = x - mx, fy = y - my;
-                    bool inField = fx >= 0 && fx < fw && fy >= 0 && fy < fh;
-                    Color32 baseColor;
-                    if (!inField) baseColor = s.Surround;
-                    else if (fx < 10 * PX) baseColor = s.LeftEndZone;
-                    else if (fx >= 110 * PX) baseColor = s.RightEndZone;
-                    else baseColor = ((fx - 10 * PX) / (5 * PX)) % 2 == 0 ? s.GrassLight : s.GrassDark;
-                    c.Set(x, y, Speckle(baseColor, x, y, inField && fx >= 10 * PX && fx < 110 * PX));
+                    bool inField = fx >= 0 && fx < fw && fy >= 0 && fy < fl;
+                    Color32 col;
+                    bool grass = true;
+                    if (!inField) col = s.Surround;
+                    else if (fy < 10 * P) { col = s.BottomEndZone; grass = false; }
+                    else if (fy >= 110 * P) { col = s.TopEndZone; grass = false; }
+                    else col = ((fy - 10 * P) / (5 * P)) % 2 == 0 ? s.GrassLight : s.GrassDark;
+                    c.Set(x, y, Speckle(col, x, y, grass));
                 }
 
-            // Sidelines and end lines (2 px, just outside the field of play).
-            c.FillRect(mx - 2, my - 2, fw + 4, 2, s.Lines);
-            c.FillRect(mx - 2, my + fh, fw + 4, 2, s.Lines);
-            c.FillRect(mx - 2, my - 2, 2, fh + 4, s.Lines);
-            c.FillRect(mx + fw, my - 2, 2, fh + 4, s.Lines);
+            // Sidelines and end lines (3 px, just outside the field of play).
+            c.FillRect(mx - 3, my - 3, 3, fl + 6, s.Lines);
+            c.FillRect(mx + fw, my - 3, 3, fl + 6, s.Lines);
+            c.FillRect(mx - 3, my - 3, fw + 6, 3, s.Lines);
+            c.FillRect(mx - 3, my + fl, fw + 6, 3, s.Lines);
 
             // Goal lines (2 px, part of the end zone).
-            VLineMirrored(c, mx + 10 * PX - 2, my, fh, s.Lines, 2);
+            HLineMirrored(c, my, fl, mx, my + 10 * P - 2, fw, 2, s.Lines);
 
-            // Yard lines every 5 yards; the 50 is a single center line.
-            for (int yd = 15; yd < 60; yd += 5) VLineMirrored(c, mx + yd * PX, my, fh, s.Lines, 1);
-            c.FillRect(mx + 60 * PX, my, 1, fh, s.Lines);
+            // Yard lines every 5 yards; the 50 is a single line.
+            for (int yd = 15; yd < 60; yd += 5) HLineMirrored(c, my, fl, mx, my + yd * P, fw, 1, s.Lines);
+            c.FillRect(mx, my + 60 * P, fw, 1, s.Lines);
 
-            // Hash mark positions (pro: 70'9" from each sideline; college: 60').
+            // Hash marks (pro: 70'9" from each sideline; college: 60').
             float hashYards = s.ProHashMarks ? FieldSpace.ProHashFromSideline : 20f;
-            int hashLow = Mathf.RoundToInt(hashYards * PY);
-            int hashHigh = fh - hashLow;
+            int hashLeft = mx + Mathf.RoundToInt(hashYards * P);
+            int hashRight = mx + fw - 1 - Mathf.RoundToInt(hashYards * P);
 
             // 1-yard ticks at both sidelines and both hash lines.
-            for (int yd = 11; yd < 60; yd++)
+            for (int yd = 11; yd <= 60; yd++)
             {
                 if (yd % 5 == 0) continue;
-                int col = mx + yd * PX;
-                TickMirrored(c, col, my, 3, s.Lines);                 // bottom sideline
-                TickMirrored(c, col, my + fh - 3, 3, s.Lines);        // top sideline
-                TickMirrored(c, col, my + hashLow - 1, 2, s.Lines);   // lower hash
-                TickMirrored(c, col, my + hashHigh - 1, 2, s.Lines);  // upper hash
+                int row = my + yd * P;
+                HLineMirrored(c, my, fl, mx, row, 5, 1, s.Lines);              // left sideline
+                HLineMirrored(c, my, fl, mx + fw - 5, row, 5, 1, s.Lines);     // right sideline
+                HLineMirrored(c, my, fl, hashLeft - 3, row, 6, 1, s.Lines);    // left hash
+                HLineMirrored(c, my, fl, hashRight - 2, row, 6, 1, s.Lines);   // right hash
             }
-            // Hash ticks on the 5-yard lines are already covered by the full line.
 
-            // 2-yard try lines (1 yard long, centered).
-            int tryLen = PY;
-            VLineMirrored(c, mx + 12 * PX, my + fh / 2 - tryLen / 2, tryLen, s.Lines, 1);
+            // 2-yard try lines (1 yard wide, centered).
+            HLineMirrored(c, my, fl, mx + fw / 2 - P / 2, my + 12 * P, P, 1, s.Lines);
 
-            // Yard numbers: 10, 20, 30, 40, 50, 40, 30, 20, 10.
-            // Bottom set reads from the bottom sideline; top set is upside down (reads from the top sideline).
-            // Real fields: numbers are 6 ft tall, tops 12 yards from the sideline.
-            const int scale = 2;
-            int numH = PixelFont.GlyphH * scale;              // 14 px
-            int bottomY = my + 12 * PY - numH;                // top edge 12 yards from bottom sideline
-            int topY = my + fh - 12 * PY;                     // top edge (after rotation) 12 yards from top sideline
+            // Yard numbers: 10 ... 50 ... 10, on both sides, reading toward each sideline
+            // (tops 12 yards from the sideline, 6 ft tall), like a real field.
+            const int scale = 3;
+            int numH = PixelFont.GlyphH * scale;   // 21 px across the field (about 2 yards)
+            int digitLen = PixelFont.GlyphW * scale; // 15 px along the field
+            int leftX = mx + 12 * P - numH;
+            int rightX = mx + fw - 12 * P;
             for (int yd = 20; yd <= 100; yd += 10)
             {
                 int label = yd <= 60 ? yd - 10 : 110 - yd;
                 string t = label.ToString();
-                int col = mx + yd * PX;
-                DrawNumber(c, t, col, bottomY, scale, s.Lines, false);
-                DrawNumber(c, t, col, topY, scale, s.Lines, true);
+                int row = my + yd * P;
+                int gap = 3;
+                // Left side reads top-to-bottom (bottoms face the left sideline).
+                c.Text(t.Substring(0, 1), leftX, row + gap + 1, scale, s.Lines, 270);
+                c.Text(t.Substring(1, 1), leftX, row - gap - digitLen, scale, s.Lines, 270);
+                // Right side reads bottom-to-top (bottoms face the right sideline).
+                c.Text(t.Substring(0, 1), rightX, row - gap - digitLen, scale, s.Lines, 90);
+                c.Text(t.Substring(1, 1), rightX, row + gap + 1, scale, s.Lines, 90);
 
                 if (label != 50)
                 {
-                    bool pointsLeft = yd < 60;
-                    DrawArrow(c, col, bottomY + numH / 2, scale, pointsLeft, s.Lines);
-                    DrawArrow(c, col, topY + numH / 2, scale, pointsLeft, s.Lines);
+                    bool pointsUp = yd > 60;
+                    int off = gap + digitLen + 4;
+                    int tipY = pointsUp ? row + off + 5 : row - off - 5;
+                    DrawArrow(c, leftX + numH / 2, tipY, pointsUp, s.Lines);
+                    DrawArrow(c, rightX + numH / 2, tipY, pointsUp, s.Lines);
                 }
             }
 
             // Midfield logo (covers the 50 line like a real field).
-            int cx = mx + 60 * PX, cy = my + fh / 2;
-            c.FillEllipse(cx, cy, 34, 24, s.Lines);
-            c.FillEllipse(cx, cy, 32, 22, s.MidfieldLogoFill);
-            int mw = PixelFont.MeasureWidth(s.MidfieldText, 2);
-            c.Text(s.MidfieldText, cx - mw / 2, cy - PixelFont.GlyphH, 2, s.Lines);
+            int cx = mx + fw / 2, cy = my + 60 * P;
+            c.FillEllipse(cx, cy, 62, 44, s.Lines);
+            c.FillEllipse(cx, cy, 59, 41, s.MidfieldLogoFill);
+            int mw = PixelFont.MeasureWidth(s.MidfieldText, 4);
+            c.Text(s.MidfieldText, cx - mw / 2, cy - PixelFont.GlyphH * 2, 4, s.Lines);
 
-            // End zone lettering, running along the end zone.
-            DrawEndZoneText(c, s.LeftEndZoneText, mx, my, fh, s.EndZoneText, 90);
-            DrawEndZoneText(c, s.RightEndZoneText, mx + 110 * PX, my, fh, s.EndZoneText, 270);
+            // End zone lettering: bottom reads normally, top is upside down.
+            DrawEndZoneText(c, s.BottomEndZoneText, mx, my, fw, s.EndZoneText, 0);
+            DrawEndZoneText(c, s.TopEndZoneText, mx, my + 110 * P, fw, s.EndZoneText, 180);
 
             // Pylons at the 8 corners of the end zones.
-            foreach (int x in new[] { mx - 2, mx + 10 * PX - 2, mx + 110 * PX, mx + fw })
+            foreach (int y in new[] { my - 3, my + 10 * P - 2, my + 110 * P, my + fl })
             {
-                c.FillRect(x, my - 3, 2, 3, s.Pylon);
-                c.FillRect(x, my + fh, 2, 3, s.Pylon);
+                c.FillRect(mx - 3, y, 3, 3, s.Pylon);
+                c.FillRect(mx + fw, y, 3, 3, s.Pylon);
             }
 
             return c;
         }
 
         /// <summary>
-        /// Goal post sprite (pro style: single offset post, 18'6" wide, 10 ft crossbar).
-        /// Drawn at a slight angle so the crossbar reads in the 3/4 view.
-        /// Pivot = ground point under the crossbar center (on the end line).
+        /// Goal post seen from the 3/4 camera (pro style: single post set behind the end line,
+        /// 18'6" between uprights, 10 ft crossbar). Uprights rise up the screen.
+        /// farSide = the post at the top of the screen (its base is beyond the end line, above it on screen).
+        /// Pivot = the point on the end line directly below the crossbar center.
         /// </summary>
-        public static PixelCanvas PaintGoalPost(out Vector2 pivot01)
+        public static PixelCanvas PaintGoalPost(bool farSide, out Vector2 pivot01)
         {
-            var c = new PixelCanvas(32, 100, new Color32(0, 0, 0, 0));
+            var c = new PixelCanvas(72, 100, new Color32(0, 0, 0, 0));
             var yellow = new Color32(250, 212, 40, 255);
             var shade = new Color32(196, 150, 20, 255);
-            var pad = new Color32(70, 70, 80, 255);
+            var pad = new Color32(60, 64, 80, 255);
 
-            int gx = 16, gy = 30;          // ground point under the crossbar center
-            int barH = 12;                 // crossbar height (10 ft, scaled)
-            int halfSpan = 18;             // half of 18'6" across the field (squashed)
-            int slant = 10;                // 3/4 view slant
-            int upright = 40;             // upright height above crossbar
+            int cx = 36;
+            int gy = farSide ? 6 : 26;           // end line point
+            int barY = gy + 22;                  // crossbar height on screen
+            int halfSpan = Mathf.RoundToInt(18.5f / 3f * FieldSpace.PixelsPerYard * 0.5f); // 31
+            int upright = 46;
 
-            int bx = gx, by = gy + barH;   // crossbar center
-            int x0 = bx - slant, y0 = by - halfSpan;
-            int x1 = bx + slant, y1 = by + halfSpan;
-
-            // Base post (padded) with gooseneck, set behind the end line.
-            c.FillRect(gx - 7, gy - 2, 3, 3, pad);
-            c.FillRect(gx - 6, gy, 2, barH - 3, shade);
-            c.Line(gx - 6, gy + barH - 3, bx, by, shade, 2);
+            // Base post 2 yards behind the end line, with gooseneck to the crossbar.
+            if (farSide)
+            {
+                int baseY = gy + 20;
+                c.FillRect(cx - 2, baseY - 1, 5, 3, pad);
+                c.FillRect(cx - 1, baseY, 3, 22, shade);
+                c.FillRect(cx - 1, barY, 3, baseY + 22 - barY, yellow);
+            }
+            else
+            {
+                int baseY = gy - 20;
+                c.FillRect(cx - 3, baseY - 1, 7, 5, pad);
+                c.FillRect(cx - 1, baseY + 4, 3, barY - baseY - 4, yellow);
+                c.FillRect(cx + 1, baseY + 4, 1, barY - baseY - 4, shade);
+            }
 
             // Crossbar and uprights.
-            c.Line(x0, y0, x1, y1, yellow, 2);
-            c.FillRect(x0, y0, 2, upright, yellow);
-            c.FillRect(x1, y1, 2, upright, yellow);
-            c.FillRect(x0 + 1, y0, 1, upright, shade);
-            c.FillRect(x1 + 1, y1, 1, upright, shade);
+            c.FillRect(cx - halfSpan, barY, halfSpan * 2 + 1, 3, yellow);
+            c.FillRect(cx - halfSpan, barY, halfSpan * 2 + 1, 1, shade);
+            c.FillRect(cx - halfSpan, barY, 3, upright, yellow);
+            c.FillRect(cx + halfSpan - 2, barY, 3, upright, yellow);
+            c.FillRect(cx - halfSpan + 2, barY + 1, 1, upright - 1, shade);
+            c.FillRect(cx + halfSpan, barY + 1, 1, upright - 1, shade);
 
-            pivot01 = new Vector2(gx / (float)c.Width, gy / (float)c.Height);
+            pivot01 = new Vector2((cx + 0.5f) / c.Width, gy / (float)c.Height);
             return c;
         }
 
         // ---- helpers ----
 
-        static Color32 Speckle(Color32 c, int x, int y, bool enabled)
+        static Color32 Speckle(Color32 c, int x, int y, bool grass)
         {
-            if (!enabled) return c;
             uint h = (uint)(x * 73856093) ^ (uint)(y * 19349663);
             h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
-            int r = (int)(h % 23);
-            int d = r == 0 ? 8 : r == 1 ? -8 : 0;
+            int r = (int)(h % 100);
+            int d;
+            if (grass) d = r < 7 ? 12 : r < 14 ? -10 : r < 17 ? 22 : 0;
+            else d = r < 5 ? 6 : r < 10 ? -6 : 0;
             return new Color32((byte)Mathf.Clamp(c.r + d, 0, 255), (byte)Mathf.Clamp(c.g + d, 0, 255),
-                (byte)Mathf.Clamp(c.b + d, 0, 255), 255);
+                (byte)Mathf.Clamp(c.b + d / 2, 0, 255), 255);
         }
 
-        static void VLineMirrored(PixelCanvas c, int x, int y, int h, Color32 col, int w)
+        /// <summary>Draws a horizontal line and its mirror on the other half of the field.</summary>
+        static void HLineMirrored(PixelCanvas c, int my, int fl, int x, int y, int w, int h, Color32 col)
         {
             c.FillRect(x, y, w, h, col);
-            c.FillRect(c.Width - x - w, y, w, h, col);
+            int mirrorY = my + fl - 1 - (y - my) - (h - 1);
+            c.FillRect(x, mirrorY, w, h, col);
         }
 
-        static void TickMirrored(PixelCanvas c, int x, int y, int h, Color32 col)
+        static void DrawArrow(PixelCanvas c, int centerX, int tipY, bool pointsUp, Color32 col)
         {
-            c.FillRect(x, y, 1, h, col);
-            c.FillRect(c.Width - 1 - x, y, 1, h, col);
-        }
-
-        static void DrawNumber(PixelCanvas c, string t, int lineX, int y, int scale, Color32 col, bool upsideDown)
-        {
-            int gw = PixelFont.GlyphW * scale;
-            int gap = 3;
-            int leftX = lineX - gap - gw + 1;
-            int rightX = lineX + gap;
-            // Two digits sit either side of the yard line. Upside-down numbers swap sides.
-            string first = t.Substring(0, 1), second = t.Substring(1, 1);
-            if (upsideDown)
+            for (int i = 0; i < 5; i++)
             {
-                c.Text(second, leftX, y, scale, col, 180);
-                c.Text(first, rightX, y, scale, col, 180);
-            }
-            else
-            {
-                c.Text(first, leftX, y, scale, col);
-                c.Text(second, rightX, y, scale, col);
+                int y = pointsUp ? tipY - i : tipY + i;
+                c.FillRect(centerX - i, y, 2 * i + 1, 1, col);
             }
         }
 
-        static void DrawArrow(PixelCanvas c, int lineX, int midY, int scale, bool pointsLeft, Color32 col)
+        static void DrawEndZoneText(PixelCanvas c, string text, int mx, int zoneY, int fw, Color32 col, int rotation)
         {
-            int gw = PixelFont.GlyphW * scale;
-            int off = 3 + gw + 3;
-            int tipX = pointsLeft ? lineX - off - 4 : lineX + off + 4;
-            for (int i = 0; i < 4; i++)
-            {
-                int x = pointsLeft ? tipX + i : tipX - i;
-                c.FillRect(x, midY - i, 1, 2 * i + 1, col);
-            }
-        }
-
-        static void DrawEndZoneText(PixelCanvas c, string text, int zoneX, int my, int fh, Color32 col, int rotation)
-        {
-            const int scale = 4;
+            const int scale = 6;
             int tw = PixelFont.MeasureWidth(text, scale);
             int th = PixelFont.GlyphH * scale;
-            int zoneW = 10 * PX;
-            int x = zoneX + (zoneW - th) / 2;
-            int y = my + (fh - tw) / 2;
+            int x = mx + (fw - tw) / 2;
+            int y = zoneY + (10 * P - th) / 2;
             c.Text(text, x, y, scale, col, rotation);
         }
     }

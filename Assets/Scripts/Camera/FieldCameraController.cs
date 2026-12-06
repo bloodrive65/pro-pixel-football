@@ -26,10 +26,9 @@ namespace ProPixelFootball
         static readonly Vector2[] JumpSpots =
         {
             new Vector2(0, 0),     // midfield
-            new Vector2(-48, 0),   // left goal line
-            new Vector2(48, 0),    // right goal line
+            new Vector2(0, -50),   // bottom goal line
+            new Vector2(0, 50),    // top goal line
         };
-        static readonly string[] JumpNames = { "Midfield", "Left end zone", "Right end zone" };
 
         PixelScreen screen;
         Vector3 position;           // un-snapped camera position
@@ -82,8 +81,8 @@ namespace ProPixelFootball
 
             if (move.sqrMagnitude > 1f) move.Normalize();
             float speed = MoveSpeed * (fast ? FastMultiplier : 1f);
-            // Moving "up" on screen goes across the field; world Y is already squashed.
-            position += new Vector3(move.x, move.y * FieldSpace.DepthSquash, 0f) * speed * Time.unscaledDeltaTime;
+            // Up on the stick = up the field (toward the top end zone).
+            position += new Vector3(move.x, move.y, 0f) * speed * Time.unscaledDeltaTime;
 
             if (zoomIn) screen.ZoomIn();
             if (zoomOut) screen.ZoomOut();
@@ -108,8 +107,8 @@ namespace ProPixelFootball
         {
             // Keep the view over the field (center it when the view is bigger than the field).
             Vector2 half = screen.HalfExtents;
-            float texHalfW = FieldSpace.TexturePixelsX * 0.5f / FieldSpace.PixelsPerUnit;
-            float texHalfH = FieldSpace.TexturePixelsY * 0.5f / FieldSpace.PixelsPerUnit + 6f; // room for goal posts/stands
+            float texHalfW = FieldSpace.TextureWidth * 0.5f / FieldSpace.PixelsPerUnit;
+            float texHalfH = FieldSpace.TextureHeight * 0.5f / FieldSpace.PixelsPerUnit + 4f; // room for the top goal post
             position.x = half.x >= texHalfW ? 0f : Mathf.Clamp(position.x, -texHalfW + half.x, texHalfW - half.x);
             position.y = half.y >= texHalfH ? 0f : Mathf.Clamp(position.y, -texHalfH + half.y, texHalfH - half.y);
             transform.position = FieldSpace.SnapToPixel(position);
@@ -194,14 +193,14 @@ namespace ProPixelFootball
             }
 
             Vector2 yards = FieldSpace.ToYards(transform.position);
-            float yx = Mathf.Clamp(yards.x, 0, FieldSpace.FieldLength);
+            float along = Mathf.Clamp(yards.x, 0, FieldSpace.FieldLength);
             string spot;
-            if (yx < 10f) spot = "Left end zone";
-            else if (yx > 110f) spot = "Right end zone";
+            if (along < 10f) spot = "Bottom end zone";
+            else if (along > 110f) spot = "Top end zone";
             else
             {
-                int line = Mathf.RoundToInt(yx - 10f);
-                spot = line == 50 ? "50 yard line" : (line < 50 ? "Left " + line : "Right " + (100 - line));
+                int line = Mathf.RoundToInt(along - 10f);
+                spot = line == 50 ? "50 yard line" : (line < 50 ? "Own " + line : "Opponent " + (100 - line));
             }
             infoText.text = "PRO PIXEL FOOTBALL - Practice Field\nView: " + screen.Current.Name + "   Camera: " + spot;
         }

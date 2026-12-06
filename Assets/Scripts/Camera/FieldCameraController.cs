@@ -7,12 +7,16 @@ using UnityEngine.UI;
 namespace ProPixelFootball
 {
     /// <summary>
-    /// Look-around camera for the practice field. Works with PlayStation, Xbox and Switch
-    /// controllers and with keyboard. Every action fires on the button press (no delay, one press = one action).
+    /// Game camera for the practice field. Two modes:
+    ///  - Broadcast (default): sits behind the offense and follows the ball automatically.
+    ///  - Free camera: press Pause; the game stops and you move the camera yourself. Press Pause again to resume.
+    /// Works with PlayStation, Xbox and Switch controllers and with keyboard. Every action fires on the
+    /// button press (no delay, one press = one action).
     ///
-    /// Controller: Left stick / D-pad = move, L1 / R1 = zoom, Triangle (Y) = jump to next spot,
-    ///             Options (Menu) = back to midfield, hold R2 = move faster.
-    /// Keyboard:   WASD / arrows = move, Q / E = zoom, Tab = jump, R = midfield, hold Shift = faster.
+    /// Controller: Cross (A) = snap, Options (Menu) = pause / free camera, L1 / R1 = zoom.
+    ///             While paused: left stick / D-pad = move, Triangle (Y) = jump to a spot, hold R2 = faster.
+    /// Keyboard:   Space = snap, P or Esc = pause, Q / E = zoom.
+    ///             While paused: WASD / arrows = move, Tab = jump, R = back to the ball, hold Shift = faster.
     /// </summary>
     [RequireComponent(typeof(PixelScreen))]
     public class FieldCameraController : MonoBehaviour
@@ -20,6 +24,7 @@ namespace ProPixelFootball
         public float MoveSpeed = 30f;        // yards per second
         public float FastMultiplier = 2.5f;
         public float StickDeadZone = 0.2f;
+        public float FollowSharpness = 5f;   // higher = camera catches up faster
 
         enum Device { Keyboard, PlayStation, Xbox, Switch }
 
@@ -30,21 +35,27 @@ namespace ProPixelFootball
             new Vector2(0, 50),    // top goal line
         };
 
+        PracticePlay play;
+        bool FreeCamera => play == null || play.Paused;
+
         PixelScreen screen;
         Vector3 position;           // un-snapped camera position
         int jumpIndex;
         Device lastDevice = Device.Keyboard;
-        Text promptText, infoText;
+        Text promptText, infoText, statusText;
 
         void Start()
         {
             screen = GetComponent<PixelScreen>();
+            play = FindFirstObjectByType<PracticePlay>();
             position = new Vector3(0, 0, transform.position.z);
+            if (play != null) { var f = play.CameraFocus(); position.x = f.x; position.y = f.y; }
             BuildHud();
             Apply();
         }
 
-        void Update()
+        // LateUpdate: runs after the players move, so the camera never lags a frame behind them.
+        void LateUpdate()
         {
             DetectDevice();
 
@@ -52,7 +63,7 @@ namespace ProPixelFootball
             var pad = Gamepad.current;
 
             Vector2 move = Vector2.zero;
-            bool fast = false, zoomIn = false, zoomOut = false, jump = false, reset = false;
+            bool fast = false, zoomIn = false, zoomOut = false, jump = false, reset = false, snap = false, pause = false;
 
             if (kb != null)
             {
@@ -65,6 +76,8 @@ namespace ProPixelFootball
                 zoomOut |= kb.eKey.wasPressedThisFrame;
                 jump |= kb.tabKey.wasPressedThisFrame;
                 reset |= kb.rKey.wasPressedThisFrame;
+                snap |= kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame;
+                pause |= kb.pKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame;
             }
 
             if (pad != null)
@@ -76,27 +89,43 @@ namespace ProPixelFootball
                 zoomIn |= pad.leftShoulder.wasPressedThisFrame;
                 zoomOut |= pad.rightShoulder.wasPressedThisFrame;
                 jump |= pad.buttonNorth.wasPressedThisFrame;
-                reset |= pad.startButton.wasPressedThisFrame;
+                snap |= pad.buttonSouth.wasPressedThisFrame;
+                pause |= pad.startButton.wasPressedThisFrame;
             }
-
-            if (move.sqrMagnitude > 1f) move.Normalize();
-            float speed = MoveSpeed * (fast ? FastMultiplier : 1f);
-            // Up on the stick = up the field (toward the top end zone).
-            position += new Vector3(move.x, move.y, 0f) * speed * Time.unscaledDeltaTime;
 
             if (zoomIn) screen.ZoomIn();
             if (zoomOut) screen.ZoomOut();
-            if (jump)
+            if (pause && play != null) play.TogglePause();
+
+            if (FreeCamera)
             {
-                jumpIndex = (jumpIndex + 1) % JumpSpots.Length;
-                position.x = JumpSpots[jumpIndex].x;
-                position.y = JumpSpots[jumpIndex].y;
+                if (move.sqrMagnitude > 1f) move.Normalize();
+                float speed = MoveSpeed * (fast ? FastMultiplier : 1f);
+                // Up on the stick = up the field (toward the top end zone).
+                position += new Vector3(move.x, move.y, 0f) * speed * Time.unscaledDeltaTime;
+
+                if (jump)
+                {
+                    jumpIndex = (jumpIndex + 1) % JumpSpots.Length;
+                    position.x = JumpSpots[jumpIndex].x;
+                    position.y = JumpSpots[jumpIndex].y;
+                }
+                if (reset)
+                {
+                    jumpIndex = 0;
+                    Vector3 back = play != null ? play.CameraFocus() : Vector3.zero;
+                    position.x = back.x; position.y = back.y;
+                    screen.SetPreset(screen.StartPreset);
+                }
             }
-            if (reset)
+            else
             {
-                jumpIndex = 0;
-                position.x = 0; position.y = 0;
-                screen.SetPreset(screen.StartPreset);
+                if (snap) play.Snap();
+                // Broadcast camera: glide toward the ball (frame-rate independent smoothing).
+                Vector3 focus = play.CameraFocus();
+                float k = 1f - Mathf.Exp(-FollowSharpness * Time.unscaledDeltaTime);
+                position.x = Mathf.Lerp(position.x, focus.x, k);
+                position.y = Mathf.Lerp(position.y, focus.y, k);
             }
 
             Apply();
@@ -150,6 +179,7 @@ namespace ProPixelFootball
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             promptText = MakeText(canvasGo.transform, font, TextAnchor.LowerCenter, new Vector2(0.5f, 0f), new Vector2(0, 24), 30);
             infoText = MakeText(canvasGo.transform, font, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(24, -20), 30);
+            statusText = MakeText(canvasGo.transform, font, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0, -20), 44);
         }
 
         static Text MakeText(Transform parent, Font font, TextAnchor anchor, Vector2 anchorPoint, Vector2 offset, int size)
@@ -176,21 +206,33 @@ namespace ProPixelFootball
 
         void UpdateHud()
         {
+            bool free = FreeCamera;
+            bool canSnap = play != null && play.Current != PracticePlay.State.Live;
             switch (lastDevice)
             {
                 case Device.PlayStation:
-                    promptText.text = "Left Stick: Move    L1 / R1: Zoom    Triangle: Jump    Options: Midfield    Hold R2: Fast";
+                    promptText.text = free
+                        ? "Left Stick: Move Camera    Triangle: Jump    L1 / R1: Zoom    Hold R2: Fast" + (play != null ? "    Options: Resume" : "")
+                        : (canSnap ? "Cross: Snap    " : "") + "Options: Pause / Free Camera    L1 / R1: Zoom";
                     break;
                 case Device.Xbox:
-                    promptText.text = "Left Stick: Move    LB / RB: Zoom    Y: Jump    Menu: Midfield    Hold RT: Fast";
+                    promptText.text = free
+                        ? "Left Stick: Move Camera    Y: Jump    LB / RB: Zoom    Hold RT: Fast" + (play != null ? "    Menu: Resume" : "")
+                        : (canSnap ? "A: Snap    " : "") + "Menu: Pause / Free Camera    LB / RB: Zoom";
                     break;
                 case Device.Switch:
-                    promptText.text = "Left Stick: Move    L / R: Zoom    X: Jump    +: Midfield    Hold ZR: Fast";
+                    promptText.text = free
+                        ? "Left Stick: Move Camera    X: Jump    L / R: Zoom    Hold ZR: Fast" + (play != null ? "    +: Resume" : "")
+                        : (canSnap ? "B: Snap    " : "") + "+: Pause / Free Camera    L / R: Zoom";
                     break;
                 default:
-                    promptText.text = "WASD / Arrows: Move    Q / E: Zoom    Tab: Jump    R: Midfield    Hold Shift: Fast";
+                    promptText.text = free
+                        ? "WASD / Arrows: Move Camera    Tab: Jump    R: Back to Ball    Q / E: Zoom    Hold Shift: Fast" + (play != null ? "    P: Resume" : "")
+                        : (canSnap ? "Space: Snap    " : "") + "P: Pause / Free Camera    Q / E: Zoom";
                     break;
             }
+            statusText.text = play == null ? "" : (play.Paused ? "PAUSED - FREE CAMERA" : play.Status);
+            statusText.color = play != null && play.Paused ? new Color(1f, 0.83f, 0.16f) : Color.white;
 
             Vector2 yards = FieldSpace.ToYards(transform.position);
             float along = Mathf.Clamp(yards.x, 0, FieldSpace.FieldLength);
@@ -202,7 +244,8 @@ namespace ProPixelFootball
                 int line = Mathf.RoundToInt(along - 10f);
                 spot = line == 50 ? "50 yard line" : (line < 50 ? "Own " + line : "Opponent " + (100 - line));
             }
-            infoText.text = "PRO PIXEL FOOTBALL - Practice Field\nView: " + screen.Current.Name + "   Camera: " + spot;
+            infoText.text = "PRO PIXEL FOOTBALL - Practice Field\nView: " + screen.Current.Name + "   Camera: " + spot +
+                            "\nMode: " + (free ? "Free camera" : "Broadcast (follows the ball)");
         }
     }
 }

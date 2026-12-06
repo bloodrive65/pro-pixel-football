@@ -17,6 +17,9 @@ namespace ProPixelFootball.EditorTools
         const string FieldPath = SpriteFolder + "/PracticeField.png";
         const string GoalPostNearPath = SpriteFolder + "/GoalPostNear.png";
         const string GoalPostFarPath = SpriteFolder + "/GoalPostFar.png";
+        const string PlayerFolder = "Assets/Sprites/Players";
+        const string OffensePath = PlayerFolder + "/Placeholder_Home_Back.png";
+        const string DefensePath = PlayerFolder + "/Placeholder_Away_Front.png";
         const string ScenePath = "Assets/Scenes/PracticeField.unity";
 
         [MenuItem("Pro Pixel Football/Build Practice Field", priority = 1)]
@@ -35,7 +38,13 @@ namespace ProPixelFootball.EditorTools
             WritePng(nearPost, GoalPostNearPath);
             var farPost = FieldPainter.PaintGoalPost(true, out Vector2 farPivot);
             WritePng(farPost, GoalPostFarPath);
+            EnsureFolder(PlayerFolder);
+            var offenseArt = PlayerPainter.Paint(TeamColors.Home(), false, out Vector2 playerPivot);
+            WritePng(offenseArt, OffensePath);
+            WritePng(PlayerPainter.Paint(TeamColors.Away(), true, out _), DefensePath);
             AssetDatabase.Refresh();
+            ConfigurePixelSprite(OffensePath, playerPivot);
+            ConfigurePixelSprite(DefensePath, playerPivot);
             ConfigurePixelSprite(FieldPath, new Vector2(0.5f, 0.5f));
             ConfigurePixelSprite(GoalPostNearPath, nearPivot);
             ConfigurePixelSprite(GoalPostFarPath, farPivot);
@@ -62,6 +71,11 @@ namespace ProPixelFootball.EditorTools
             AddPost(posts.transform, nearSprite, "Bottom Goal Post", FieldSpace.ToWorld(0f, FieldSpace.FieldWidth * 0.5f), 20);
             AddPost(posts.transform, farSprite, "Top Goal Post", FieldSpace.ToWorld(FieldSpace.FieldLength, FieldSpace.FieldWidth * 0.5f), 5);
 
+            var playGo = new GameObject("Practice Play");
+            var play = playGo.AddComponent<PracticePlay>();
+            play.OffenseSprite = AssetDatabase.LoadAssetAtPath<Sprite>(OffensePath);
+            play.DefenseSprite = AssetDatabase.LoadAssetAtPath<Sprite>(DefensePath);
+
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
             camGo.transform.position = new Vector3(0, 0, -10);
@@ -80,8 +94,8 @@ namespace ProPixelFootball.EditorTools
 
             Debug.Log("[PPF] Practice field built: " + ScenePath + ". Press Play to look around.");
             EditorUtility.DisplayDialog("Pro Pixel Football",
-                "Practice field built.\n\nPress Play, then use the left stick (or WASD) to look around.\n" +
-                "L1 / R1 (or Q / E) zoom, Triangle (or Tab) jumps between midfield and the goal lines.", "OK");
+                "Practice field built.\n\nPress Play. Cross (or Space) snaps the ball and the camera follows the play.\n" +
+                "Options (or P) pauses and gives you a free camera. L1 / R1 (or Q / E) zoom.", "OK");
         }
 
         static void AddPost(Transform parent, Sprite sprite, string name, Vector3 pos, int order)
@@ -92,6 +106,7 @@ namespace ProPixelFootball.EditorTools
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
             sr.sortingOrder = order;
+            go.AddComponent<YSort>();   // posts are "standing" objects: sort with the players
         }
 
         static void WritePng(PixelCanvas canvas, string assetPath)

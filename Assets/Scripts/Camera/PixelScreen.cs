@@ -22,14 +22,13 @@ namespace ProPixelFootball
 
         public Preset[] Presets =
         {
-            new Preset("Close", 256, 144),
-            new Preset("Game", 320, 180),
-            new Preset("Wide", 480, 270),
-            new Preset("Extra wide", 640, 360),
+            new Preset("Close", 320, 180),
+            new Preset("Game", 480, 270),
+            new Preset("Wide", 640, 360),
             new Preset("Full field", 2400, 1350),
         };
 
-        [Tooltip("Which preset to start with (0 = Close, 1 = Game, 2 = Wide, 3 = Extra wide, 4 = Full field).")]
+        [Tooltip("Which preset to start with (0 = Close, 1 = Game, 2 = Wide, 3 = Full field).")]
         public int StartPreset = 1;
 
         public Color LetterboxColor = Color.black;
@@ -120,8 +119,9 @@ namespace ProPixelFootball
             lastScreenH = Screen.height;
             var p = Presets[CurrentPreset];
             float fit = Mathf.Min(Screen.width / (float)p.Width, Screen.height / (float)p.Height);
-            // Whole-number scale whenever the screen is big enough; otherwise shrink to fit.
-            float scale = fit >= 1f ? Mathf.Floor(fit) : fit;
+            // Whole-number scale (crisp, square pixels) unless that would leave big black borders,
+            // e.g. in a small editor Game tab. In full screen at 1080p, Game view is exactly 4x.
+            float scale = fit >= 1f && Mathf.Floor(fit) / fit >= 0.85f ? Mathf.Floor(fit) : fit;
             image.rectTransform.sizeDelta = new Vector2(p.Width * scale, p.Height * scale);
         }
 

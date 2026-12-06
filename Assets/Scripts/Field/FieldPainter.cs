@@ -37,7 +37,8 @@ namespace ProPixelFootball
             int fw = FieldSpace.FieldPixelsAcross, fl = FieldSpace.FieldPixelsAlong;
             var c = new PixelCanvas(FieldSpace.TextureWidth, FieldSpace.TextureHeight, s.Surround);
 
-            // Grass: 5-yard mowing bands plus 16-bit style speckle.
+            // Grass: mowing stripes that run the length of the field (like Legend Bowl) plus speckle.
+            int stripeW = fw / 6;
             for (int y = 0; y < c.Height; y++)
                 for (int x = 0; x < c.Width; x++)
                 {
@@ -48,7 +49,7 @@ namespace ProPixelFootball
                     if (!inField) col = s.Surround;
                     else if (fy < 10 * P) { col = s.BottomEndZone; grass = false; }
                     else if (fy >= 110 * P) { col = s.TopEndZone; grass = false; }
-                    else col = ((fy - 10 * P) / (5 * P)) % 2 == 0 ? s.GrassLight : s.GrassDark;
+                    else col = Mathf.Min(fx / stripeW, 5) % 2 == 0 ? s.GrassLight : s.GrassDark;
                     c.Set(x, y, Speckle(col, x, y, grass));
                 }
 
@@ -84,33 +85,32 @@ namespace ProPixelFootball
             // 2-yard try lines (1 yard wide, centered).
             HLineMirrored(c, my, fl, mx + fw / 2 - P / 2, my + 12 * P, P, 1, s.Lines);
 
-            // Yard numbers: 10 ... 50 ... 10, on both sides, reading toward each sideline
-            // (tops 12 yards from the sideline, 6 ft tall), like a real field.
-            const int scale = 3;
-            int numH = PixelFont.GlyphH * scale;   // 21 px across the field (about 2 yards)
-            int digitLen = PixelFont.GlyphW * scale; // 15 px along the field
-            int leftX = mx + 12 * P - numH;
-            int rightX = mx + fw - 12 * P;
+            // Yard numbers: 10 ... 50 ... 10 on both sides, digits stacked upright with the
+            // yard line running between them (Legend Bowl / College Bowl style). Left side reads
+            // normally, right side is upside down. Arrows point toward the nearer goal line.
+            const int scale = 2;
+            int digitW = PixelFont.GlyphW * scale;   // 10 px
+            int digitH = PixelFont.GlyphH * scale;   // 14 px
+            int gap = 2;
+            int leftCenter = mx + 11 * P;
+            int rightCenter = mx + fw - 11 * P;
             for (int yd = 20; yd <= 100; yd += 10)
             {
                 int label = yd <= 60 ? yd - 10 : 110 - yd;
                 string t = label.ToString();
                 int row = my + yd * P;
-                int gap = 3;
-                // Left side reads top-to-bottom (bottoms face the left sideline).
-                c.Text(t.Substring(0, 1), leftX, row + gap + 1, scale, s.Lines, 270);
-                c.Text(t.Substring(1, 1), leftX, row - gap - digitLen, scale, s.Lines, 270);
-                // Right side reads bottom-to-top (bottoms face the right sideline).
-                c.Text(t.Substring(0, 1), rightX, row - gap - digitLen, scale, s.Lines, 90);
-                c.Text(t.Substring(1, 1), rightX, row + gap + 1, scale, s.Lines, 90);
+                int topY = row + gap + 1, bottomY = row - gap - digitH;
+                c.Text(t.Substring(0, 1), leftCenter - digitW / 2, topY, scale, s.Lines);
+                c.Text(t.Substring(1, 1), leftCenter - digitW / 2, bottomY, scale, s.Lines);
+                c.Text(t.Substring(1, 1), rightCenter - digitW / 2, topY, scale, s.Lines, 180);
+                c.Text(t.Substring(0, 1), rightCenter - digitW / 2, bottomY, scale, s.Lines, 180);
 
                 if (label != 50)
                 {
                     bool pointsUp = yd > 60;
-                    int off = gap + digitLen + 4;
-                    int tipY = pointsUp ? row + off + 5 : row - off - 5;
-                    DrawArrow(c, leftX + numH / 2, tipY, pointsUp, s.Lines);
-                    DrawArrow(c, rightX + numH / 2, tipY, pointsUp, s.Lines);
+                    int tipY = pointsUp ? topY + digitH + 7 : bottomY - 7;
+                    DrawArrow(c, leftCenter - 1, tipY, pointsUp, s.Lines);
+                    DrawArrow(c, rightCenter - 1, tipY, pointsUp, s.Lines);
                 }
             }
 

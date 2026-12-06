@@ -19,6 +19,13 @@ Match the general look of Legend Bowl and College Bowl (Super Pixel Games): **16
 - **Art tools:** Aseprite (paid) or a free option such as LibreSprite or Pixelorama for sprites. Blender is optional: only for stadium mock-ups or for rendering 3D poses into reference frames.
 - **Pixel art settings:** Filter Mode = Point (no filter), Compression = None, a consistent Pixels Per Unit across all art.
 
+## Screen and scale (technical)
+
+- Field runs left to right. 8 px per yard along the field, 6 px per yard across it (fakes the 3/4 tilt). 8 px = 1 Unity unit.
+- `FieldSpace.ToWorld(yardX, yardY)` converts field yards to world positions. Use it for every object placed on the field.
+- The game renders at a low resolution (`PixelScreen` presets: 384×216, 480×270, 640×360, 1280×720) and scales up by whole numbers, so pixels stay square and sharp.
+- All pixel art: Point filter, no compression, 8 pixels per unit.
+
 ## Pillars
 
 1. **Feels like football:** real field dimensions, real rules, plays that develop the way real ones do.

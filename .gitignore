@@ -145,3 +145,6 @@ crashlytics-build.properties
 # Windows
 Thumbs.db
 Desktop.ini
+
+# Local save files (never commit)
+/[Ss]aves/

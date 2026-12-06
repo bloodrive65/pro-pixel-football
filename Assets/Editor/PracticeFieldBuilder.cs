@@ -20,10 +20,19 @@ namespace ProPixelFootball.EditorTools
         const string PlayerFolder = "Assets/Sprites/Players";
         const string OffensePath = PlayerFolder + "/Placeholder_Home_Back.png";
         const string DefensePath = PlayerFolder + "/Placeholder_Away_Front.png";
-        const string ScenePath = "Assets/Scenes/PracticeField.unity";
+        public const string ScenePath = "Assets/Scenes/PracticeField.unity";
 
         [MenuItem("Pro Pixel Football/Build Practice Field", priority = 1)]
         public static void Build()
+        {
+            BuildQuiet();
+            EditorUtility.DisplayDialog("Pro Pixel Football",
+                "Practice field built.\n\nPress Play. Cross (or Space) snaps the ball and the camera follows the play.\n" +
+                "Options (or P) pauses and gives you a free camera. L1 / R1 (or Q / E) zoom.", "OK");
+        }
+
+        /// <summary>Builds the practice field without any pop-ups (used by Build Everything).</summary>
+        public static void BuildQuiet()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
@@ -90,12 +99,9 @@ namespace ProPixelFootball.EditorTools
             camGo.AddComponent<FieldCameraController>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            AddSceneToBuild(ScenePath);
+            MainMenuBuilder.SetBuildScenes();
 
-            Debug.Log("[PPF] Practice field built: " + ScenePath + ". Press Play to look around.");
-            EditorUtility.DisplayDialog("Pro Pixel Football",
-                "Practice field built.\n\nPress Play. Cross (or Space) snaps the ball and the camera follows the play.\n" +
-                "Options (or P) pauses and gives you a free camera. L1 / R1 (or Q / E) zoom.", "OK");
+            Debug.Log("[PPF] Practice field built: " + ScenePath);
         }
 
         static void AddPost(Transform parent, Sprite sprite, string name, Vector3 pos, int order)
@@ -148,14 +154,6 @@ namespace ProPixelFootball.EditorTools
             if (AssetDatabase.IsValidFolder(path)) return;
             string parent = Path.GetDirectoryName(path).Replace('\\', '/');
             AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
-        }
-
-        static void AddSceneToBuild(string path)
-        {
-            var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            scenes.RemoveAll(s => s.path == path);
-            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
         }
 
         [MenuItem("Pro Pixel Football/Open Practice Field", priority = 2)]

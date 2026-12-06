@@ -63,7 +63,7 @@ namespace ProPixelFootball
             var pad = Gamepad.current;
 
             Vector2 move = Vector2.zero;
-            bool fast = false, zoomIn = false, zoomOut = false, jump = false, reset = false, snap = false, pause = false;
+            bool fast = false, zoomIn = false, zoomOut = false, jump = false, reset = false, snap = false, pause = false, toMenu = false;
 
             if (kb != null)
             {
@@ -78,6 +78,7 @@ namespace ProPixelFootball
                 reset |= kb.rKey.wasPressedThisFrame;
                 snap |= kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame;
                 pause |= kb.pKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame;
+                toMenu |= kb.backspaceKey.wasPressedThisFrame || kb.mKey.wasPressedThisFrame;
             }
 
             if (pad != null)
@@ -91,11 +92,18 @@ namespace ProPixelFootball
                 jump |= pad.buttonNorth.wasPressedThisFrame;
                 snap |= pad.buttonSouth.wasPressedThisFrame;
                 pause |= pad.startButton.wasPressedThisFrame;
+                toMenu |= pad.buttonEast.wasPressedThisFrame;
             }
 
             if (zoomIn) screen.ZoomIn();
             if (zoomOut) screen.ZoomOut();
             if (pause && play != null) play.TogglePause();
+
+            if (FreeCamera && toMenu && Application.CanStreamedLevelBeLoaded("MainMenu"))
+            {
+                UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+                return;
+            }
 
             if (FreeCamera)
             {
@@ -212,22 +220,22 @@ namespace ProPixelFootball
             {
                 case Device.PlayStation:
                     promptText.text = free
-                        ? "Left Stick: Move Camera    Triangle: Jump    L1 / R1: Zoom    Hold R2: Fast" + (play != null ? "    Options: Resume" : "")
+                        ? "Left Stick: Move Camera    Triangle: Jump    L1 / R1: Zoom    Hold R2: Fast" + (play != null ? "    Options: Resume    Circle: Main Menu" : "")
                         : (canSnap ? "Cross: Snap    " : "") + "Options: Pause / Free Camera    L1 / R1: Zoom";
                     break;
                 case Device.Xbox:
                     promptText.text = free
-                        ? "Left Stick: Move Camera    Y: Jump    LB / RB: Zoom    Hold RT: Fast" + (play != null ? "    Menu: Resume" : "")
+                        ? "Left Stick: Move Camera    Y: Jump    LB / RB: Zoom    Hold RT: Fast" + (play != null ? "    Menu: Resume    B: Main Menu" : "")
                         : (canSnap ? "A: Snap    " : "") + "Menu: Pause / Free Camera    LB / RB: Zoom";
                     break;
                 case Device.Switch:
                     promptText.text = free
-                        ? "Left Stick: Move Camera    X: Jump    L / R: Zoom    Hold ZR: Fast" + (play != null ? "    +: Resume" : "")
+                        ? "Left Stick: Move Camera    X: Jump    L / R: Zoom    Hold ZR: Fast" + (play != null ? "    +: Resume    A: Main Menu" : "")
                         : (canSnap ? "B: Snap    " : "") + "+: Pause / Free Camera    L / R: Zoom";
                     break;
                 default:
                     promptText.text = free
-                        ? "WASD / Arrows: Move Camera    Tab: Jump    R: Back to Ball    Q / E: Zoom    Hold Shift: Fast" + (play != null ? "    P: Resume" : "")
+                        ? "WASD / Arrows: Move    Tab: Jump    R: Ball    Q / E: Zoom    Shift: Fast" + (play != null ? "    P: Resume    Backspace: Menu" : "")
                         : (canSnap ? "Space: Snap    " : "") + "P: Pause / Free Camera    Q / E: Zoom";
                     break;
             }

@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-Read this file first, then `docs/STATUS.md` and `docs/DESIGN.md`, before changing anything.
+Read this file first, then `docs/STATUS.md`, `docs/DESIGN.md` and `docs/GAME_PLAN.md` (open decisions), before changing anything.
 
 ## The project
 

@@ -4,6 +4,7 @@ A fun, semi-serious American football sim made in Unity 6 and Blender by Bloody 
 
 - **Current status:** [docs/STATUS.md](docs/STATUS.md)
 - **Design:** [docs/DESIGN.md](docs/DESIGN.md)
+- **Open decisions, tools and asset sources:** [docs/GAME_PLAN.md](docs/GAME_PLAN.md)
 - **AI agents:** read [AGENTS.md](AGENTS.md) first.
 
 ## Opening the project

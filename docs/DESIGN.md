@@ -8,6 +8,95 @@ A fun, semi-serious American football sim. It should feel like real football (fo
 
 All teams, players, schools and logos are original.
 
+## Reference games: what we take, what we never take
+
+**Legend Bowl** and **College Bowl** (Super Pixel Games) are the reference for how this game *behaves* — its situations, pacing, feel, menus and art direction. They are not a reference for what to copy file-for-file.
+
+This section exists because the default assumption of any AI model that has not read it is **Madden**, and Madden is the wrong reference for this game. When a decision is not covered here, ask the owner; do not import NFL-video-game conventions.
+
+### The boundary
+
+| Copy freely | Never copy |
+|---|---|
+| Systems, rules, tuning and balance | Sprite art, animation frames, tile art |
+| Play-calling logic, AI behaviour, difficulty | Audio, music, sound effects |
+| Camera feel, field layout, on-screen information | Code, data files, playbooks |
+| Menu *structure* (what screens exist, what they show) | Menu *look* (layout, fonts, colours, wording) |
+| Season/franchise structure | Team, city, school, conference or player names |
+| Genre conventions of 16-bit football | Logos, uniforms, mascots, trade dress |
+
+Game mechanics and genre conventions are not copyrightable. Expression is. The test for every asset: **"this plays the football Legend Bowl plays, drawn by us"** — never "this looks like Legend Bowl's field."
+
+### Rows marked **TBD**
+
+A **TBD** in the *We will* column is an unanswered question, not a decision. Per the rule at the top of `docs/GAME_PLAN.md`, a model may not build a system on a TBD row. Ask the owner first.
+
+### Game situations
+
+| Reference does | We will | Confirmed |
+|---|---|---|
+| Down and distance, chains, first-down marker, turnover on downs | Same | Yes |
+| 4th-down decisions by distance, score and clock (punt / field goal / go for it) | Same | TBD |
+| Clock, quarter length, play clock, two-minute behaviour | Same | TBD |
+| Penalties and flag presentation; coach challenges | Same set the owner picks | TBD |
+| Turnovers, fumbles, interceptions, return logic | Same | Yes |
+| Overtime rules | TBD | TBD |
+| Two-point tries, onside kicks, safeties | TBD | TBD |
+
+### Playstyle and feel
+
+| Reference does | We will | Confirmed |
+|---|---|---|
+| Arcade-sim blend: real football logic, forgiving control | Same blend | Yes |
+| Field runs **up** the screen; offense always attacks upward | Same | Yes |
+| Close broadcast camera (~48 yards across) that follows the ball | Same, 480 × 270 default | Yes |
+| You control one player; direct control of running, passing and catching | Same | TBD |
+| Play art shown before the snap, chosen from a playbook | Same | Yes |
+| Audibles and hot routes at the line | TBD | TBD |
+| Snap-to-whistle with a short, readable result beat | Same | Yes |
+| Pause, look around, resume | Same, plus free camera | Yes |
+
+### Playbooks and editing
+
+The reference games let players **build their own plays and edit teams**. That is a defining feature, not a nice-to-have.
+
+| Reference does | We will | Confirmed |
+|---|---|---|
+| Play editor: draw routes and assignments | Playbook editor | TBD |
+| Team editor: name, city, colours, uniforms, stadium | Team editor | TBD |
+| Player editor with appearance options | Player editor, driven by the paper-doll layers | TBD |
+| Shared/exported rosters | JSON + CSV import/export | Yes |
+
+### Assets and art
+
+| Reference does | We will | Confirmed |
+|---|---|---|
+| 16-bit SNES-era pixel art, 2D sprites | Same | Yes |
+| 3/4 top-down camera with upright figures | Same | Yes |
+| Small player sprites, recoloured per team | 24–32 px tall, palette swap | Yes |
+| Stacked upright yard numbers, mowing stripes along the field | Same | Yes |
+| Crowd, refs, chain gang, mascots, sideline | Same, original sprites | TBD |
+| Chiptune or rock soundtrack, retro SFX | Original chiptune/rock | TBD |
+
+### Structure and modes
+
+| Reference does | We will | Confirmed |
+|---|---|---|
+| Exhibition quick game | Same | TBD |
+| Season with schedule, standings and playoffs | Same | TBD |
+| Franchise/dynasty across seasons, with progression | Pro version: draft, free agency, ageing, retirement | TBD |
+| College variants (recruiting, bigger team pool) | **Not applicable** — this game is pro-only | Yes |
+| Sim a play, a drive, a game or a week | Same, and pausable to take control | Yes |
+
+### Where we deliberately differ
+
+The reference games are the benchmark for football, **not** for menus. The owner found their menus sluggish, which is why the UI rules in `docs/GAME_PLAN.md` are non-negotiable. Do not "fix" these back toward the reference:
+
+- Actions fire on button **press**, in the same frame. No press-and-release, no double confirms.
+- Plain-language, readable UI text instead of retro cryptic labels.
+- Portable saves next to the executable, with CSV/JSON export.
+- Pause and take control at any point in any mode.
+
 ## Art style (decided 2026-12-05)
 
 Match the general look of Legend Bowl and College Bowl (Super Pixel Games): **16-bit, SNES-era pixel art with a 3/4 top-down camera**. Both are 2D sprite games, made in GameMaker with 2D art drawn in Aseprite/Photoshop. Original art only; inspired by the style, never copied.

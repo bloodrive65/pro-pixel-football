@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-Read this file first, then `docs/STATUS.md`, `docs/DESIGN.md` and `docs/GAME_PLAN.md` (open decisions), before changing anything.
+Read this file first, then `docs/STATUS.md`, `docs/DESIGN.md` (especially **Reference games**) and `docs/GAME_PLAN.md` (open decisions), before changing anything.
 
 ## The project
 
@@ -9,6 +9,20 @@ Read this file first, then `docs/STATUS.md`, `docs/DESIGN.md` and `docs/GAME_PLA
 - **Art style:** 16-bit pixel art, 2D sprites, 3/4 top-down camera (inspired by Legend Bowl / College Bowl; original art only). See `docs/DESIGN.md`.
 - **Art tools:** a pixel editor (Aseprite or similar) for sprites; source files in `Art/`, exported PNGs in `Assets/Sprites/`. Blender 5.3 is optional, for reference renders only.
 - **Owner:** bloodrive65 (Bloody Dragon). Company name in Unity: Bloody Dragon.
+
+## How tasks arrive
+
+The owner writes each task as a short, self-contained note. A well-formed one looks like this:
+
+> **Task:** Add 4th-down decision logic to the play-calling AI.
+> **Where:** new `Assets/Scripts/AI/`, called from `PracticePlay.cs`.
+> **Done when:** on 4th down the AI punts, kicks or goes for it based on distance, score and clock, and logs the choice. Headless compile is clean.
+> **Not in scope:** timeouts, two-point tries, clock management.
+> **Reference:** `docs/DESIGN.md` → Reference games → Game situations.
+
+If a task is missing **Where** or **Done when**, ask the owner before writing code. Guessing at scope is the most expensive mistake available to you here: it wastes the session, and it produces a change the owner has to review and reject.
+
+Everything not listed under "Not in scope" is still in scope only if this repo's docs already decided it. **TBD** rows in `docs/DESIGN.md` are open questions, not decisions.
 
 ## Rules
 

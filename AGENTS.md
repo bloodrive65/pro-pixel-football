@@ -19,6 +19,30 @@ Read this file first, then `docs/STATUS.md`, `docs/DESIGN.md` and `docs/GAME_PLA
 5. **Large files** (models, textures, audio, video, fonts) are stored with Git LFS through `.gitattributes`. Don't commit any file over 100 MB without LFS.
 6. **Scripts** go in `Assets/Scripts/<Area>/` (for example `Gameplay/`, `AI/`, `UI/`, `Data/`). Editor-only tools go in `Assets/Editor/`.
 7. **Plain language** in docs and UI text. The owner prefers clear, step-by-step explanations.
+8. **Commit `.meta` files with the asset.** A `.cs` or folder committed without its `.meta` gets a fresh GUID on the next clone, and every scene or prefab that referenced it silently breaks. `git status` should never show a `.meta` next to a file you just added. `.gitignore` does not ignore `.meta` on purpose; do not add a rule that does.
+9. **Verify before you claim done.** See [Build and verify](#build-and-verify). Code that looks right but does not compile is not done, and neither is a feature the owner still has to wire up in the Inspector without being told.
+10. **Touch these only when the task is about them:** `ProjectSettings/*.asset`, `.meta` files, and `.unity` / `.prefab` YAML. Say so in the commit if you do. Never hand-edit GUIDs.
+
+## Build and verify
+
+Unity accepts a script that does not compile and only complains in the Console. Always get a clean compile before reporting success, and quote the result.
+
+**Option A: headless compile (fastest, no GUI).**
+
+```
+"C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -quit -nographics -projectPath . -logFile Logs/batchcompile.log
+```
+
+Then search `Logs/batchcompile.log` for `error CS` and `Exception`. Zero `error CS` lines means it compiled. `Logs/` is git-ignored; delete the log afterwards.
+
+**Option B: in the Editor.** After the domain reload, the Console must show no red errors, and `Logs/PPF_Console.txt` (written by `Assets/Editor/ConsoleLogToFile.cs`) must show no `error CS` or `Exception` lines. Read that file rather than assuming. Menu: **Pro Pixel Football > Open Console Log**.
+
+**Version is pinned.** `ProjectSettings/ProjectVersion.txt` says `6000.6.12f1` (URP 17.6, Input System 1.20). Both are newer than most model training data. If you are not certain an API exists in this version, check the docs or copy the pattern already used in `Assets/Scripts/`, instead of guessing.
+
+**Scenes and prefabs are not C#.** Serialized references live in `.unity` / `.prefab` YAML. If a change needs a new scene object or a field wired in the Inspector, do one of these and say which:
+
+- write a deterministic editor script under `Assets/Editor/` (see `MainMenuBuilder.cs` and `PracticeFieldBuilder.cs` for the pattern), or
+- add the field with a safe default so the game still runs unwired, and tell the owner exactly what to click.
 
 ## Folder layout
 

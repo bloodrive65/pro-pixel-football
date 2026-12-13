@@ -16,7 +16,7 @@ The new studies need owner review. The bench player is the same No. 28 from the 
 
 ![Twelve helmeted players from twelve cities](Uniform-Lineup-01.png)
 
-[Individual uniform references](Uniforms/README.md) · **Needs review.** Eleven existing game cities and one proposed Buffalo identity. This is a visual study, not a roster change or a Unity capture.
+[Individual uniform references](Uniforms/README.md) · **Approved visual reference, December 13, 2026.** Keep the variety in player builds, helmet fit, facemasks, stripes and kit colors. Use original names, never official team or league names. This approval does not change the roster or finalize the proposed Buffalo identity.
 
 ## No. 28 | rendering and identity
 

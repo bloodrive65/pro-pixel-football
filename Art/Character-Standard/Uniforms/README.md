@@ -2,6 +2,10 @@
 
 [Full board](../Uniform-Lineup-01.png) · [Character standard](../README.md)
 
+**Approved visual reference | December 13, 2026.** Use this board for helmet fit, distinct equipment and uniform combinations. Official names mentioned in discussion are comparison cues only. Use fictional team and player names in game assets, including filenames, labels and metadata.
+
+![Uniform Lineup 01: twelve helmeted players](../Uniform-Lineup-01.png)
+
 Twelve transparent 96 × 96 reference sprites, one per city, in board order. These are original uniform concepts. Numbers and builds illustrate variety, not a specific save's roster. Buffalo Frostline is a proposal only. No league, city, palette or player data has changed.
 
 | Player | Player | Player | Player |

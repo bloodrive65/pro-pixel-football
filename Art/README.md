@@ -12,6 +12,7 @@
 |---|---|
 | [Characters and portraits](Character-Standard/README.md) | Lineup 02 defines variety by role. Balanced No. 28 defines pixel finish and identity. |
 | [Individual role library](Character-Standard/Roles/README.md) | Player positions, coaches, officials, camera and mic crew, medics, fans, mascot and missing artwork. |
+| [Uniform Lineup 01](Character-Standard/Uniforms/README.md) | Approved reference for helmeted players and uniform variety. Use original names in game assets. |
 | [Menus, prompts and type](Menus/README.md) | Dark stadium, clear selection, football-first layout, BoldPixels and EggBoyColor. See the actual glyphs and source files. |
 | [Pre-snap, live play, contact and aftermath](Field.md) | How the same players, turf, camera and broadcast graphics read from one moment to the next. |
 | [Sprite sheets and frame map](Sprites/README.md) | Transparent export from the game renderer. Inspect the implementation, not a replacement art standard. |
@@ -20,6 +21,8 @@
 ![Character Lineup 02, including coaches, broadcast crew, officials and fans](Character-Standard/Pro-Pixel-Football-Lineup.png)
 
 ## What counts as approval
+
+**Naming rule:** Official names mentioned in feedback are for comparison only. Use original team, league, event and player names in artwork, UI, filenames and asset metadata. Real city names may be paired with fictional team identities.
 
 - **Target:** Owner-approved direction. A more recent specific correction takes priority over the pictured detail. No. 28 controls character rendering; the post-play study controls the field composition. Neither overrides the other outside its scope.
 - **Keep in part:** Only the named aspect survives. An older menu can define layout without approving its type, characters or decoration.

@@ -32,7 +32,7 @@ Everything not listed under "Not in scope" is still in scope only if this repo's
 
 ## Rules
 
-1. **Keep it legally clean.** No real league, team, school, conference or player names, logos, uniforms or likenesses. No "NFL", "NCAA", "Super Bowl" or "Madden". All teams and players are original.
+1. **Keep it legally clean.** No real league, team, school, conference or player names, logos, uniforms or likenesses. No "NFL", "NCAA", "Super Bowl" or "Madden". Official names used in feedback are references only. Use original identities in all game assets, including filenames, metadata and visible text. Real city names may accompany fictional teams.
 2. **Track status.** When you start, finish or block a feature or asset, update `docs/STATUS.md` in the same commit. Use the matching GitHub Issue for detail and discussion.
 3. **Small, focused commits** with plain-language messages (for example "Add snap and handoff to play controller").
 4. **Don't commit** `Library/`, `Temp/`, `Logs/`, `UserSettings/` or builds. `.gitignore` already covers these.

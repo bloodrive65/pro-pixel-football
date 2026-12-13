@@ -11,3 +11,5 @@
 | [Stallions · Head](Dallas.png) | [Evergreens · Defense](Seattle.png) | [Grizzlies · Head](Milwaukee.png) | [Twisters · Offense](Oklahoma-City.png) |
 
 Head, offense and defense denote head coach, offensive coordinator and defensive coordinator. Keep build, facial hair, eyewear and posture distinct even if all three wear the same team palette.
+
+**December 13 pose correction:** Ironclads, Barracudas and Evergreens use revised folded arms. Trace each shoulder into a sleeve, then an upper arm, bent elbow and overlapping forearm. Use a small shadow between forearms, not a gap at the shoulder. No hands should remain at the hips under a folded pose. Check both native size and enlarged pixels before approving another variation.

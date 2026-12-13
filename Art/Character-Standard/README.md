@@ -20,7 +20,7 @@ The new studies need owner review. The bench player is the same No. 28 from the 
 
 ## Variety within each role | December 13, 2026
 
-**One example is not a complete role library.** Keep multiple distinct people for recurring jobs. Vary builds, faces, hair, poses and equipment, not only the palette. These 30 single-view references are **Needs review**, not final assignments, animation strips or Unity captures. The two original operator examples are included for continuity.
+**One example is not a complete role library.** Keep multiple distinct people for recurring jobs. Vary builds, faces, hair, poses and equipment, not only the palette. The owner liked the character designs and requested two corrections: heavy cameras must visibly carry weight on a shoulder or support, and folded arms must connect to the sleeves. The six revised poses need review. These are stills, not final assignments, animation strips or Unity captures.
 
 ![Twelve team mascot proposals](Mascot-Lineup-01.png)
 

@@ -6,7 +6,9 @@
 
 | Role strip | Left | Middle | Right |
 |---|---|---|---|
-| [Camera](Camera-operators.png) | [Shoulder rig](Shoulder-rig.png) | [Long lens](Long-lens.png) | [Stabilizer](Stabilizer.png) |
+| [Camera](Camera-operators.png) | [Shoulder rig](Shoulder-rig.png) | [Long lens on monopod](Long-lens.png) | [Tripod](Tripod.png) |
 | [Microphone](Mic-operators.png) | [Field dish](Field-dish.png) | [Boom mic](Boom-mic.png) | [Handheld](Handheld.png) |
 
 For later views, keep the grip, headset, cable and support points consistent. Test equipment at field scale against both turf colors.
+
+**December 13 pose correction:** The owner liked the character designs, not the unsupported vertical camera across the chest. For the first operator, keep the horizontal camera seated directly on the shoulder, eye at the finder, elbow bent and front hand under the lens. For the second, run the lens support to the ground. For the third, put the camera on a tripod with a visible pan handle. These revisions supersede the camera poses in the earlier role studies. The audio row is unchanged.

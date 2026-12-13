@@ -16,7 +16,7 @@ Each row links to its GitHub Issue for detail.
 | [Persistent art guide](../Art/README.md) | Done | #2, #5 | December 13: menu, field, resource and review references indexed. Gameplay scope is still open. |
 | [Sprite comparison](../Art/Sprites/README.md) | Needs review | #2 | b9c01bf: 16 poses, eight facing slots and 544 mapped cells. Not animation approval. See [known differences](../Art/Review/README.md). |
 | [Character art standard](../Art/Character-Standard/README.md) | In progress | #2, #5 | Lineup 02: 12 individually saved references. No. 28 defines finish, not all roles. |
-| [Character variations](../Art/Character-Standard/README.md#variety-within-each-role--december-13-2026) | Needs review | #2, #5 | Twelve mascots, three camera operators, three microphone operators and twelve coaches. Front-view art only. |
+| [Character variations](../Art/Character-Standard/README.md#variety-within-each-role--december-13-2026) | Needs review | #2, #5 | Character designs well received. Review three [camera supports](../Art/Character-Standard/Broadcast/README.md) and three [folded-arm poses](../Art/Character-Standard/Coaches/README.md). Reference art only. |
 | [Sidelines and stands](../Art/Character-Standard/Roles/README.md) | Needs review | #2, #5 | Seven new studies. Missing roles and views tracked separately. No animation or Unity integration claimed. |
 | [Uniform Lineup 01](../Art/Character-Standard/Uniforms/README.md) | Done | #2 | Approved December 13 as a visual reference for 12 helmeted players. Original names only. Buffalo remains a proposal. |
 | Field players | Needs review | #2 | PlayerSprites now uses connected, palette-swapped artwork. Legacy PlayerPainter is not baked into the new scene. |

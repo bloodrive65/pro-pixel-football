@@ -22,7 +22,7 @@ Each link opens a transparent 96 × 96 native-pixel reference. The original fore
 | [Kicker 07](Kicker.png) | Slimmer shoulders, light hair, contrasting kicking shoe | Do not mirror the kicking foot by accident. |
 | [Head coach](Head-coach.png) | Team cap, gray temples, headset, laminated call sheet, khakis | Keep the low boom mic and card distinct from the hands. No pads. |
 | [Referee](Referee.png) | Light cap, stripes, whistle and yellow flag | Stripes must survive at field scale. Keep the throwing hand free. |
-| [Camera operator](Camera-operator.png) | Shoulder camera, viewfinder, lens, battery, crew vest | The shoulder supports the rig. One hand steadies the lens and the other controls the camera. |
+| [Camera operator](Camera-operator.png) | Original identity and equipment only. For posture use the [revised shoulder pose](../Broadcast/Shoulder-rig.png). | The shoulder supports the rig. One hand steadies the lens and the other controls the camera. |
 | [Crowd fan](Crowd-fan.png) | Knit hat, face paint, fan jersey and raised foam finger | The raised hand must read above a seated row. Not everyone wears a jersey. |
 
 ## Additional studies | Needs review

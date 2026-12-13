@@ -20,13 +20,15 @@ The new studies need owner review. The bench player is the same No. 28 from the 
 
 ## Variety within each role | December 13, 2026
 
-**One example is not a complete role library.** Keep multiple distinct people for recurring jobs. Vary builds, faces, hair, poses and equipment, not only the palette. The owner liked the character designs and requested two corrections: heavy cameras must visibly carry weight on a shoulder or support, and folded arms must connect to the sleeves. The six revised poses need review. These are stills, not final assignments, animation strips or Unity captures.
+**Approved as visual references.** Keep multiple distinct people for recurring jobs. Vary builds, faces, hair, poses and equipment, not only the palette. Keep both broadcast boards: the original for front views and identity, the revision for the side profile and camera support. Use the revised coaches for folded arms. These are stills, not final assignments, animation strips or Unity captures.
 
 ![Twelve team mascot proposals](Mascot-Lineup-01.png)
 
 [Mascot names, clubs and sprites](Mascots/README.md)
 
-![Three camera and three microphone operators](Broadcast-Lineup-01.png)
+| Original: front views | Revised: side profile and supported rigs |
+|---|---|
+| ![Original broadcast crew](Broadcast-Lineup-01-Original.png) | ![Revised broadcast crew](Broadcast-Lineup-01.png) |
 
 [Broadcast crew and separate operator strips](Broadcast/README.md)
 

@@ -2,7 +2,7 @@
 
 ![Mascots in sheet order](../Mascot-Lineup-01.png)
 
-[Transparent sheet](Mascots-01.png) · Four columns, three rows, 96 × 96 per cell. Read left to right, top to bottom. These are proposed names and costumes for review, not changes to saved teams.
+[Transparent sheet](Mascots-01.png) · Four columns, three rows, 96 × 96 per cell. Read left to right, top to bottom. Approved as a visual reference on December 13, 2026. Names and assignments do not change saved teams.
 
 | Mascot | Team | Silhouette |
 |---|---|---|

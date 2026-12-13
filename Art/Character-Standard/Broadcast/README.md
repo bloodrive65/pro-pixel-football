@@ -1,8 +1,16 @@
 # Broadcast lineup 01
 
-![Camera and microphone operators](../Broadcast-Lineup-01.png)
+**Keep both views.** On December 13 the owner specifically requested retaining the side-facing operator alongside the earlier front views. Never overwrite one with the other.
 
-[Transparent crew sheet](Broadcast-01.png) · Three columns, two rows, 96 × 96 per person. The first column retains the existing operator references. Review these as a pool of variants, not a requirement to put all six on screen.
+| [Original board](../Broadcast-Lineup-01-Original.png) | [Revised board](../Broadcast-Lineup-01.png) |
+|---|---|
+| ![Front-facing crew](../Broadcast-Lineup-01-Original.png) | ![Side-facing shoulder operator and supported rigs](../Broadcast-Lineup-01.png) |
+
+**Original:** Preserve the front-facing silhouettes and character identities. [Crew sheet](Original/Broadcast-01.png) · [Camera strip](Original/Camera-operators.png) · [Shoulder operator](Original/Shoulder-rig.png) · [Long lens](Original/Long-lens.png) · [Stabilizer](Original/Stabilizer.png). Do not reuse the unsupported chest pose.
+
+**Revised:** Use the [right-facing shoulder operator](Shoulder-rig.png) for the profile, eye line and weight placement. The monopod and tripod show different support options. These are pose references, not consecutive animation frames.
+
+[Revised transparent crew sheet](Broadcast-01.png) · Three columns, two rows, 96 × 96 per person. These are a pool of variants, not a requirement to put all six on screen.
 
 | Role strip | Left | Middle | Right |
 |---|---|---|---|

@@ -1,5 +1,7 @@
 # Coach lineup 01
 
+**Approved visual reference, December 13, 2026.** Keep this revised board, including the corrected folded arms, rather than the first draft.
+
 ![Twelve coach studies](../Coach-Lineup-01.png)
 
 [Transparent sheet](Coach-01.png) · Four columns, three rows, 96 × 96 per person. Proposed staff examples, not replacements for generated coaches. The links follow sheet order.

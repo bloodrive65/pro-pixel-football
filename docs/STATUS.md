@@ -17,6 +17,7 @@ Each row links to its GitHub Issue for detail.
 | [Sprite comparison](../Art/Sprites/README.md) | Needs review | #2 | b9c01bf: 16 poses, eight facing slots and 544 mapped cells. Not animation approval. See [known differences](../Art/Review/README.md). |
 | [Character art standard](../Art/Character-Standard/README.md) | In progress | #2, #5 | Lineup 02: 12 individually saved references. No. 28 defines finish, not all roles. |
 | [Sidelines and stands](../Art/Character-Standard/Roles/README.md) | Needs review | #2, #5 | Seven new studies. Missing roles and views tracked separately. No animation or Unity integration claimed. |
+| [Uniform Lineup 01](../Art/Character-Standard/Uniforms/README.md) | Needs review | #2 | 12 helmeted player studies, including a proposed Buffalo kit. Art only. |
 | Field players | Needs review | #2 | PlayerSprites now uses connected, palette-swapped artwork. Legacy PlayerPainter is not baked into the new scene. |
 | Snap to whistle: one run play | In progress | #3 | Practice demo: snap, run, chase, tackle, whistle, re-spot, first-down line |
 | Broadcast-style game camera | In progress | #4 | Follows the ball, 480×270 default, pause = free camera. Possession flip still to do |

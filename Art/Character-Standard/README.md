@@ -8,9 +8,15 @@
 
 ## Sidelines and stands | proposed additions
 
-![Role studies with a broadcast mic operator, crew and spectators](Roles/Sidelines-and-stands.png)
+![Role studies with a broadcast mic operator, crew and spectators](Sidelines-and-stands.png)
 
 The new studies need owner review. The bench player is the same No. 28 from the lineup, not an extra character. Neither board is a Unity capture.
+
+## Uniform lineup 01 | Helmeted players
+
+![Twelve helmeted players from twelve cities](Uniform-Lineup-01.png)
+
+[Individual uniform references](Uniforms/README.md) · **Needs review.** Eleven existing game cities and one proposed Buffalo identity. This is a visual study, not a roster change or a Unity capture.
 
 ## No. 28 | rendering and identity
 

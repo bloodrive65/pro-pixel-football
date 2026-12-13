@@ -27,7 +27,7 @@ Each link opens a transparent 96 × 96 native-pixel reference. The original fore
 
 ## Additional studies | Needs review
 
-![Proposed sideline and spectator designs, with original roles alongside for comparison](Sidelines-and-stands.png)
+![Proposed sideline and spectator designs, with original roles alongside for comparison](../Sidelines-and-stands.png)
 
 | Study | What to judge before approval |
 |---|---|

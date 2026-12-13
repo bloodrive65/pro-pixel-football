@@ -6,7 +6,7 @@ Read this file first, then `docs/STATUS.md`, `docs/DESIGN.md` (especially **Refe
 
 - **Game:** a fun, semi-serious American football sim in the spirit of College Bowl and Legend Bowl. Official title: **Pro Pixel Football**. Pro league only (32 teams, ~53-man rosters), Windows, full controller support.
 - **Engine:** Unity 6 (6000.x), Universal Render Pipeline (URP).
-- **Art style:** 16-bit pixel art, 2D sprites, 3/4 top-down camera (inspired by Legend Bowl / College Bowl; original art only). See `docs/DESIGN.md`.
+- **Character art:** Before drawing or reviewing any character, open the [approved No. 28 guide and artwork](Art/Character-Standard/README.md). This overrides earlier character drafts and external style references. Match the matte colors, grouped shading and outline-free silhouette across every role and screen. Original 2D sprites, 3/4 field camera.
 - **Art tools:** a pixel editor (Aseprite or similar) for sprites; source files in `Art/`, exported PNGs in `Assets/Sprites/`. Blender 5.3 is optional, for reference renders only.
 - **Owner:** bloodrive65 (Bloody Dragon). Company name in Unity: Bloody Dragon.
 

@@ -1,0 +1,26 @@
+# Pro Pixel Football: Character art standard
+
+The balanced No. 28 is the approved visual reference for every character. If an earlier draft, a generic “16-bit” description or an outside reference conflicts with it, follow this image.
+
+![No. 28, unhelmeted and helmeted](No-28-Balanced.png)
+
+[Open the native 172 × 88 PNG](No-28-Native.png) for pixel-level comparisons.
+
+## Match the drawing, not just the palette
+
+- **Shape:** Big expressive head (about a third of standing height), squared shoulders, compact torso, bent elbows, short legs and a planted stance. Vary width and build by role. Do not give every character football pads.
+- **Surface:** Matte, saturated local colors. Use a base and a small number of flat shadow and highlight clusters. Preserve the subtle definition in the arms, shoulders, gloves and padded pants. No shiny spots, gradients or smooth rendering.
+- **Edges:** No dark contour around the silhouette. Let each material meet the background directly. Dark eyes, hair, mouth and cleats are intentional features, not outlines.
+- **Expression:** A few deliberate pixels for brows, eyes, facial hair and mouth. Keep skin, hair, build, equipment and jersey number consistent across views. The two figures above are the same person.
+- **Pixels:** Draw on a square grid. Scale by whole numbers with nearest-neighbor sampling. The native reference is 172 × 88, including both poses and turf. The 688 × 352 preview is exactly 4×. These are reference dimensions, not a mandated animation frame size.
+
+## Apply everywhere
+
+- **Field and sidelines:** Keep the differences between players visible at game scale, including long hair, shoulder width, jersey numbers and equipment. Test front, back, crouch and running poses.
+- **Editor, roster, portraits and broadcasts:** Use the same identity and drawing style. A close-up may show more features, not a different rendering technique.
+- **Coaches, officials, medics, camera crews and other staff:** Distinguish roles through posture, clothing and props using the same shapes and restrained shading.
+- **Crowd and mascots:** Simplify distant fans into readable clusters. Give mascots distinct original shapes. Keep both matte and outline-free.
+
+## Review before rollout
+
+Compare new work beside No. 28 at native size and 4×, then in its intended scene. Check it on both turfs and dark menu backgrounds. If a figure disappears, adjust local value or silhouette rather than adding a border. These are reference images, not a finished animation set.

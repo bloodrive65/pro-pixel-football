@@ -5,7 +5,7 @@ AI agents: don't build a system whose questions are still open. Ask the owner fi
 
 ## Decided
 
-- 2026-12-05: Art style is 16-bit pixel art, 2D sprites, 3/4 top-down camera (see DESIGN.md).
+- 2026-12-12: All 2D characters follow the [balanced No. 28 art standard](../Art/Character-Standard/README.md). Keep the 3/4 top-down field camera.
 - 2026-12-05: Engine is Unity 6 (URP 2D). Repo is private on GitHub.
 - 2026-12-05: **Title: Pro Pixel Football.**
 - 2026-12-05: **Pro league only.** 32 fictional teams, ~53-man rosters, 2 conferences × 4 divisions × 4 teams, 17-game season, 7-team-per-conference playoffs.

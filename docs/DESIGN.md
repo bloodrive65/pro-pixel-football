@@ -71,7 +71,7 @@ The reference games let players **build their own plays and edit teams**. That i
 
 | Reference does | We will | Confirmed |
 |---|---|---|
-| 16-bit SNES-era pixel art, 2D sprites | Same | Yes |
+| Retro 2D sprites | [Approved No. 28 character standard](../Art/Character-Standard/README.md) | Yes |
 | 3/4 top-down camera with upright figures | Same | Yes |
 | Small player sprites, recoloured per team | 24–32 px tall, palette swap | Yes |
 | Stacked upright yard numbers, mowing stripes along the field | Same | Yes |
@@ -97,9 +97,11 @@ The reference games are the benchmark for football, **not** for menus. The owner
 - Portable saves next to the executable, with CSV/JSON export.
 - Pause and take control at any point in any mode.
 
-## Art style (decided 2026-12-05)
+## Art style (character standard approved 2026-12-12)
 
-Match the general look of Legend Bowl and College Bowl (Super Pixel Games): **16-bit, SNES-era pixel art with a 3/4 top-down camera**. Both are 2D sprite games, made in GameMaker with 2D art drawn in Aseprite/Photoshop. Original art only; inspired by the style, never copied.
+The [balanced No. 28 reference](../Art/Character-Standard/README.md) defines the look of **every character**, including players on the field, editor figures, portraits, coaches, officials, sideline staff, mascots and fans. Keep the expressive faces, matte colors and subtle shading. No dark silhouette outlines or glossy highlights. Use the reference games for presentation and pacing, not as replacement character art.
+
+![Approved No. 28 with and without his helmet](../Art/Character-Standard/No-28-Balanced.png)
 
 - **Unity setup:** 2D sprites on the URP 2D Renderer with the Pixel Perfect Camera.
 - **Players:** small pixel sprites (target ~24–32 px tall) with animation frames for idle, run, throw, catch, tackle and celebrate. Team colors come from a palette swap so every team reuses the same sprites.

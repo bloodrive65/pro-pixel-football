@@ -120,6 +120,100 @@ namespace ProPixelFootball
                 }
             }
             int shoulder=19+build*2;
+            if(side && !both && !loose && !far)
+            {
+                // Near-side tuck: same upper arm, elbow back, forearm level along the ribs.
+                for(int y=50;y<=66;y++)
+                for(int x=-18;x<=-6;x++)
+                {
+                    int k=At(x,y);
+                    byte p=body[k];
+                    if(p==0 || (p>=4 && p<=7) || (p>=12 && p<=15) || (p==16 && y>=65)) continue;
+                    body[k]=0;
+                }
+                int cx=9, cy=45;
+                for(int y=-7;y<=7;y++) for(int x=-5;x<=5;x++)
+                {
+                    int dx=x-y/5;
+                    int r=dx*dx*49+y*y*25;
+                    if(r>1225) continue;
+                    int k=At(cx+x,cy+y);
+                    body[k]=r>800 ? Seam : Mathf.Abs(y)==4 ? Ivory : dx>1 ? Shine : Leather;
+                    if(Mathf.Abs(y)<=2 && (dx==0 || (y%2==0 && Mathf.Abs(dx)==1))) body[k]=Stitch;
+                }
+                for(int x=-14;x<=cx;x++)
+                {
+                    int top=50-(x>0 ? x/5 : 0);
+                    for(int y=top;y<=top+3;y++)
+                        body[At(x,y)]=(byte)(y==top ? 3 : y==top+3 || x==-14 ? 2 : 1);
+                }
+                body[At(-14,50)]=0; body[At(-14,53)]=0;
+                int gy=50-cx/5;
+                Box(cx-1,gy-3,cx+3,gy+3,Glove);
+                Box(cx,gy-2,cx+2,gy-2,GripLight);
+                return body;
+            }
+            if(!side && !both && !loose)
+            {
+                // Tuck: keep the baked upper arm so both arms match, rebuild only below the elbow.
+                int aL=99, aR=-99;
+                for(int x=12;x<=35;x++)
+                {
+                    byte q=body[At(x,50)];
+                    if(q>=1 && q<=3) { aL=Mathf.Min(aL,x); aR=Mathf.Max(aR,x); }
+                }
+                if(aL>aR) { aL=17; aR=24; }
+                for(int y=51;y<=69;y++)
+                for(int x=aL-3;x<=35;x++)
+                {
+                    int k=At(x,y);
+                    byte p=body[k];
+                    if(p==0 || (p>=4 && p<=6) || (p>=12 && p<=15) || (x<aL && (p==7 || p==16))) continue;
+                    body[k]=0;
+                }
+                bool Upper(int x,int y) { byte q=body[At(x,y)]; return y<51 && x>=aL && q>=1 && q<=3; }
+                if(rear)
+                {
+                    // Forearm points away from the camera: only the elbow shows behind him.
+                    for(int y=51;y<=55;y++)
+                    {
+                        int a=aL+(y-51)/2, b=aR-(y-51);
+                        for(int x=a;x<=b;x++) body[At(x,y)]=(byte)(x==b || y==55 ? 2 : 1);
+                    }
+                    // Tip of the ball peeking out between arm and back.
+                    for(int y=45;y<=50;y++)
+                    for(int x=aL-3;x<aL;x++)
+                        if(body[At(x,y)]==0 && (x-aL+3)*(x-aL+3)*9+(y-47)*(y-47)*4<=40)
+                            body[At(x,y)]=(byte)(y==45 ? Shine : Leather);
+                    return body;
+                }
+                // Ball pinned in the crook between forearm, biceps and ribs, nose up and in.
+                int cx=aL-3, cy=46;
+                for(int y=-7;y<=7;y++) for(int x=-5;x<=5;x++)
+                {
+                    int dx=x+y/5;
+                    int r=dx*dx*49+y*y*25;
+                    if(r>1225 || Upper(cx+x,cy+y)) continue;
+                    int k=At(cx+x,cy+y);
+                    body[k]=r>800 ? Seam : Mathf.Abs(y)==4 ? Ivory : dx< -1 ? Shine : Leather;
+                    if(Mathf.Abs(y)<=2 && (dx==0 || (y%2==0 && Mathf.Abs(dx)==1))) body[k]=Stitch;
+                }
+                // Elbow and forearm: four rows, same shading as the hanging arm, rising slightly inward.
+                int inner=cx-3;
+                for(int x=inner;x<=aR;x++)
+                {
+                    int lift=(aR-x)/6;
+                    int top=51-lift;
+                    for(int y=top;y<=top+3;y++)
+                        body[At(x,y)]=(byte)(y==top ? 3 : y==top+3 || x==aR ? 2 : 1);
+                }
+                body[At(aR,51)]=0; body[At(aR,54)]=0;
+                // Glove wrapped over the lower point of the ball.
+                int gy=51-(aR-inner)/6;
+                Box(inner-4,gy-2,inner,gy+3,Glove);
+                Box(inner-3,gy-1,inner-1,gy-1,GripLight);
+                return body;
+            }
             int bx=side ? (far ? 15 : loose ? 8 : both ? 13 : 7) :
                 both ? 0 : loose ? shoulder : shoulder-3;
             int by=loose ? (side ? 56 : 57) : both ? 46 : 48;
@@ -251,6 +345,14 @@ namespace ProPixelFootball
                 pose == PlayerPose.Block ? .17f : pose == PlayerPose.StanceTwo ? .11f : pose == PlayerPose.StanceQB ? .05f : 0;
             int mask = (((Mathf.Clamp(c.Build,-1,1)+1)*6+variant)*4+view)*2 + (gait && Mathf.Abs(wave)>.55f ? 1 : 0);
             int offset = mask*87*90;
+            // The carrying hand wears the same glove as the free hand (sampled from the front view).
+            int gloveAt=((((Mathf.Clamp(c.Build,-1,1)+1)*6+variant)*4+1)*2)*87*90+63*87+43+24;
+            int gloveIndex=masks[gloveAt];
+            if(gloveIndex!=0)
+            {
+                pal[Glove]=gloveIndex==16 ? new Color32(248,237,206,255) : pal[gloveIndex];
+                pal[GripLight]=Uniforms.Luma(pal[Glove])>170 ? Uniforms.Darken(pal[Glove],.12f) : Uniforms.Lighten(pal[Glove],.18f);
+            }
             grip=ResolveGrip(grip,c.Appearance,number);
             var source=ball ? Holding(offset,view,Mathf.Clamp(c.Build,-1,1),grip) : masks;
             if(ball) offset=0;

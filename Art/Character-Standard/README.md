@@ -18,6 +18,22 @@ The new studies need owner review. The bench player is the same No. 28 from the 
 
 [Individual uniform references](Uniforms/README.md) · **Approved visual reference, December 13, 2026.** Keep the variety in player builds, helmet fit, facemasks, stripes and kit colors. Use original names, never official team or league names. This approval does not change the roster or finalize the proposed Buffalo identity.
 
+## Variety within each role | December 13, 2026
+
+**One example is not a complete role library.** Keep multiple distinct people for recurring jobs. Vary builds, faces, hair, poses and equipment, not only the palette. These 30 single-view references are **Needs review**, not final assignments, animation strips or Unity captures. The two original operator examples are included for continuity.
+
+![Twelve team mascot proposals](Mascot-Lineup-01.png)
+
+[Mascot names, clubs and sprites](Mascots/README.md)
+
+![Three camera and three microphone operators](Broadcast-Lineup-01.png)
+
+[Broadcast crew and separate operator strips](Broadcast/README.md)
+
+![Twelve coaches across three jobs](Coach-Lineup-01.png)
+
+[Coach roles and sprites](Coaches/README.md)
+
 ## No. 28 | rendering and identity
 
 The balanced No. 28 is the approved reference for pixel detail, shading and identity across views. It does not prescribe everyone's physique, face, pose or clothing.

@@ -44,12 +44,12 @@ Each link opens a transparent 96 × 96 native-pixel reference. The original fore
 | Group | Still needed |
 |---|---|
 | Players | Tight end, fullback, punter, long snapper and more distinct position builds. Bench variants should use actual roster identities. |
-| Coaches | Separate offensive and defensive coordinators, varied faces and builds, play sheet and headset gestures. |
+| Coaches | [Twelve front views](../Coaches/README.md) ready for review. Still need elevated views, play sheet and headset gestures. |
 | Officials and chain crew | Other official positions, dark-cap variation, signal and flag poses, both chain-end operators and linked equipment. |
-| Broadcast | Alternate camera operators, shoulder-rig side and rear views, and the mic operator tracking the field. |
+| Broadcast | [Three camera and three mic operators](../Broadcast/README.md) ready for review. Still need side and rear views and tracking motion. |
 | Medical | Alternate staff, kneeling and carrying poses. |
 | Crowd | More people in everyday clothing, varied hair, skin tones and builds, seated and standing rows, clap and cheer poses. Review a full section for visible repetition. |
-| Mascots | Individual original designs for team identities, not one fox recolored. |
+| Mascots | [Twelve proposals](../Mascots/README.md) ready for review. Twenty teams still need first concepts. |
 
 ## How to add a role
 

@@ -1,0 +1,13 @@
+# Coach lineup 01
+
+![Twelve coach studies](../Coach-Lineup-01.png)
+
+[Transparent sheet](Coach-01.png) · Four columns, three rows, 96 × 96 per person. Proposed staff examples, not replacements for generated coaches. The links follow sheet order.
+
+| Left | Center left | Center right | Right |
+|---|---|---|---|
+| [Bandits · Head](San-Antonio.png) | [Ironclads · Defense](Baltimore.png) | [Summit · Offense](Denver.png) | [Krewe · Offense](New-Orleans.png) |
+| [Blizzard · Head](Chicago.png) | [Firebirds · Defense](Atlanta.png) | [Barracudas · Defense](Miami.png) | [Monarchs · Offense](Charlotte.png) |
+| [Stallions · Head](Dallas.png) | [Evergreens · Defense](Seattle.png) | [Grizzlies · Head](Milwaukee.png) | [Twisters · Offense](Oklahoma-City.png) |
+
+Head, offense and defense denote head coach, offensive coordinator and defensive coordinator. Keep build, facial hair, eyewear and posture distinct even if all three wear the same team palette.

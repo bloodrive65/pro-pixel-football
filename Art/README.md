@@ -12,6 +12,7 @@
 |---|---|
 | [Characters and portraits](Character-Standard/README.md) | Lineup 02 defines variety by role. Balanced No. 28 defines pixel finish and identity. |
 | [Individual role library](Character-Standard/Roles/README.md) | Player positions, coaches, officials, camera and mic crew, medics, fans, mascot and missing artwork. |
+| [Mascots](Character-Standard/Mascots/README.md) · [Broadcast crew](Character-Standard/Broadcast/README.md) · [Coaches](Character-Standard/Coaches/README.md) | Multiple variants for each role. Review the boards and native transparent sheets separately from approved targets. |
 | [Uniform Lineup 01](Character-Standard/Uniforms/README.md) | Approved reference for helmeted players and uniform variety. Use original names in game assets. |
 | [Menus, prompts and type](Menus/README.md) | Dark stadium, clear selection, football-first layout, BoldPixels and EggBoyColor. See the actual glyphs and source files. |
 | [Pre-snap, live play, contact and aftermath](Field.md) | How the same players, turf, camera and broadcast graphics read from one moment to the next. |

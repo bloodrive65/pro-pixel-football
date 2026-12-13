@@ -43,6 +43,33 @@ namespace ProPixelFootball
 
         static byte[] masks;
         static Color32[] basePalette;
+
+        // Readable copy of one field frame, without populating the gameplay texture cache.
+        // Filters expose existing material pixels for inspection, not anatomical underlayers.
+        [System.Flags]
+        public enum Hidden { None=0, Skin=1, Jersey=2, Helmet=4, Pants=8, Socks=16, Digits=32, Shadow=64 }
+
+        public static PixelCanvas RenderFrame(TeamColors colors, PlayerPose pose, PlayerFacing facing,
+            int frame, int number, bool ball, Hidden hide = Hidden.None)
+        {
+            int count = PlayerArt.FrameCount(pose);
+            var c = new PixelCanvas(96, 96, default);
+            DrawPixels(colors, pose, facing, number, ball, Mathf.Clamp(frame,0,count-1),
+                count, c.Pixels, 0, c.Width, hide);
+            if ((hide & Hidden.Shadow) != 0)
+                for (int k=0; k<c.Pixels.Length; ++k)
+                    if (c.Pixels[k].a == 96) c.Pixels[k] = default;
+            return c;
+        }
+
+        static bool Suppressed(Hidden hide, int index, int y)
+        {
+            if (index <= 3) return (hide & Hidden.Skin) != 0;
+            if (index <= 8) return (hide & Hidden.Jersey) != 0;
+            if (index <= 11 || (index == 16 && y < 27)) return (hide & Hidden.Helmet) != 0;
+            if (index <= 14) return (hide & Hidden.Pants) != 0;
+            return index == 15 && (hide & Hidden.Socks) != 0;
+        }
         static readonly string[] digits = "111101101101111 010110010010111 111001111100111 111001111001111 101101111001001 111100111001111 111100111101111 111001010010010 111101111101111 111101111001111".Split(' ');
 
         static void LoadMasks(byte[] bytes)
@@ -59,6 +86,10 @@ namespace ProPixelFootball
         // One connected projection for the entire sprite, including the neck and facemask.
         static void Draw(TeamColors c, PlayerPose pose, PlayerFacing facing, int number, bool ball,
             int f, int n, Color32[] pixels, int origin, int stride)
+            => DrawPixels(c, pose, facing, number, ball, f, n, pixels, origin, stride, Hidden.None);
+
+        static void DrawPixels(TeamColors c, PlayerPose pose, PlayerFacing facing, int number, bool ball,
+            int f, int n, Color32[] pixels, int origin, int stride, Hidden hide)
         {
             if (masks == null) LoadMasks(Resources.Load<TextAsset>("GameDayPlayers").bytes);
             var pal = (Color32[])basePalette.Clone();
@@ -114,11 +145,12 @@ namespace ProPixelFootball
                 int y = 83-Mathf.RoundToInt((h-bob*Mathf.Clamp01(h/24)-lift)/(1-crouch));
                 if (y<5 || y>83) continue;
                 int index = masks[offset+y*87+x+43];
-                if (index == 0) continue;
+                if (index == 0 || (hide != Hidden.None && Suppressed(hide,index,y))) continue;
                 int size = view < 2 ? 2 : 1;
                 int u = x + (text.Length*4-1)*size/2 + (view==2 ? 5 : view==3 ? -5 : 0);
                 int v = y - (view < 2 ? 42 : 34);
-                if (u>=0 && u<size*4*text.Length && v>=0 && v<5*size && u/size%4<3 &&
+                if ((hide & (Hidden.Digits | Hidden.Jersey)) == 0 &&
+                    u>=0 && u<size*4*text.Length && v>=0 && v<5*size && u/size%4<3 &&
                     digits[text[u/size/4]-'0'][v/size*3+u/size%4]=='1') index=8;
                 if (index==16 && y>=27) { Put(px,py,new Color32(248,237,206,255)); continue; }
                 Put(px,py,pal[index]);

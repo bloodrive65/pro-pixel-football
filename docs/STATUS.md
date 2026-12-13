@@ -1,5 +1,7 @@
 # Project status
 
+**Needs review: [Character Studio](Character-Studio.md)** (2026-12-13). Open from the Pro Pixel Football menu in Unity, outside Play mode. Player previews, material inspection, references and exports are ready for Windows editor review. Offline No. 28 test: 544 nonempty cells; Celebrate frames 2 and 4 touch the boundary in all directions. Gameplay work is paused. No new non-player animations or independent clothing underlayers yet.
+
 Last updated: 2026-12-13. See [Game Day](Game-Day.md) for Windows build instructions. First Windows build confirmed by its Unity build log and owner screenshots. Update 2 revises art, framing, scoreboard, home emblem, randomization and audio. Its Windows player and DualSense behavior still need a playtest.
 
 Status words: **Planned**, **In progress**, **Needs review**, **Done**, **Blocked** (say why).

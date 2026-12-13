@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-12. See [Game Day](Game-Day.md) for Windows build instructions. This branch passes the separate C# reference compile and sprite raster checks. Unity player build and physical DualSense playtesting remain unverified: the restricted Windows session timed out connecting to Unity Package Manager.
+Last updated: 2026-12-12. See [Game Day](Game-Day.md) for Windows build instructions. First Windows build confirmed by its Unity build log and owner screenshots. Update 2 revises art, framing, scoreboard, home emblem, randomization and audio. Its Windows player and DualSense behavior still need a playtest.
 
 Status words: **Planned**, **In progress**, **Needs review**, **Done**, **Blocked** (say why).
 Each row links to its GitHub Issue for detail.

@@ -10,8 +10,8 @@ namespace ProPixelFootball
     /// </summary>
     public class SettingsScreen : UiScreen
     {
-        enum Row { Controls, Fullscreen, SaveFolder, ShuffleLeague, NewLeague }
-        static readonly Row[] Rows = { Row.Controls, Row.Fullscreen, Row.SaveFolder, Row.ShuffleLeague, Row.NewLeague };
+        enum Row { Controls, Fullscreen, Volume, SaveFolder, ShuffleLeague, NewLeague }
+        static readonly Row[] Rows = { Row.Controls, Row.Fullscreen, Row.Volume, Row.SaveFolder, Row.ShuffleLeague, Row.NewLeague };
 
         /// <summary>Fullscreen get/set hooks (set by MenuApp).</summary>
         public static Func<bool> FullscreenGet;
@@ -30,6 +30,12 @@ namespace ProPixelFootball
             if (input.Down) { selected = (selected + 1) % Rows.Length; return; }
             if (input.Back) { Host?.Pop(); return; }
             var row = Rows[selected];
+            if (row == Row.Volume && (input.Left || input.Right || input.Confirm))
+            {
+                StadiumSound.SetLevel(input.Confirm ? (StadiumSound.Level==0 ? 70 : 0) :
+                    StadiumSound.Level+(input.Right ? 10 : -10));
+                return;
+            }
             if (row == Row.Fullscreen && (input.Left || input.Right || input.Confirm))
             {
                 FullscreenSet?.Invoke(!Fullscreen);
@@ -69,6 +75,7 @@ namespace ProPixelFootball
             switch (r)
             {
                 case Row.Controls: return "CONTROLS";
+                case Row.Volume: return "VOLUME";
                 case Row.Fullscreen: return "FULLSCREEN";
                 case Row.SaveFolder: return "SAVE FOLDER";
                 case Row.ShuffleLeague: return "RANDOMIZE LEAGUE";
@@ -117,6 +124,9 @@ namespace ProPixelFootball
         {
             switch (r)
             {
+                case Row.Volume:
+                    ui.Text("< " + StadiumSound.Level + "% >",rightX-7,ty,UiTheme.Text,PixFont.Body,Align.Right);
+                    break;
                 case Row.Fullscreen:
                 {
                     string v = Fullscreen ? "ON" : "OFF";

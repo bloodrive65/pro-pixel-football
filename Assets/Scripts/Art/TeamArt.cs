@@ -232,66 +232,119 @@ namespace ProPixelFootball
             return c;
         }
 
-        // ---------- big front-facing player ----------
-
+        // Original No. 28, left pose. Native pixel clusters, not vector outlines.
+        static readonly string[] Native28 = {
+            ".......................ccccc..........................",
+            "....................ccccdddc.ccccc....................",
+            "....................cddddddccccccc....................",
+            "....................cddddcccccdddccc..................",
+            "...................ccccccccccccccccc..................",
+            "..................ccccccccccccccccccc.................",
+            "..................ccccjjjjcccjjjccccc.................",
+            "..................ccjjjjjjjjjjjjjjccc.................",
+            "..................ccjjjjjjjjjjjjjjccc.................",
+            "..................ccjjjjjjjjjjjjjjccc.................",
+            "..................cccccccjjjjjccccccc.................",
+            "..................ccjffkccjjjcckffjcc.................",
+            ".................jjljffkkjjjjjkkffjljj................",
+            ".................jjljffkkjjjjjkkffjljj................",
+            ".................jjjjjjjllllllljjjjjjj................",
+            ".................jjlcccjjjllljjjcccljj................",
+            "...................lljjjcccccccjjjll..................",
+            "...................lcjcckfffffkccjcl..................",
+            "...................lcjcckkkkkkkccjcl..................",
+            "....................cccjkkoookkjccc...................",
+            "....................jccjjjjjjjjjccj...................",
+            ".....................ccccddddccccc....................",
+            "............ehhhhhheefjcccccccccjfeehhhhhhe...........",
+            ".........ehhhhhhhhheeffllcccccllffeehhhhhhhhhe........",
+            ".........ehhhheeeeeeefflllllllllffeeeeeeehhhhe........",
+            ".......ehhheeeeeeeeeefffflllllffffeeeeeeeeeehhhe......",
+            ".......ehhheeeeeehhhheeefffffffeeehhhheeeeeehhhe......",
+            ".......eeeeeeeeeehhhhhhheeeeeeehhhhhhheeeeeeeeee......",
+            ".......eeeeeiieeeeeeeeeeeeeeeeeeeeeeeeeeeiieeeee......",
+            ".......ggggggeeeeeeeppppppeeppppppeeeeeeeegggggg......",
+            "......jggggggiieeeeeppppppeeppppppeeeeeeiiggggggj.....",
+            "......jffffffiieeeeeeeeeppeeppeeppeeeeeeiiffffffj.....",
+            "......lllllleiieeeeeeeeeppeeppeeppeeeeeeiiellllll.....",
+            "....jjjjjjjjiiieeeeeeeeeppeeppeeppeeeeeeiiijjjjjjjj...",
+            "....jjjjqqqjiiieeeeeeeeeppeeppeeppeeeeeeiiijqqqjjjj...",
+            "....jjjjqqqj..eiieeeppppppeeppppppeeeeiie..jqqqjjjj...",
+            "...jjjjllllj..iiieeeppppppeeppppppeeeeiii..jlllljjjj..",
+            "...jjjjjjll...iiieeeppeeeeeeppeeppeeeeiii...lljjjjjj..",
+            "...lljqqqll...iiieeeppeeeeeeppeeppeeeeiii...llqqqjll..",
+            "...lljjjjffff.iiieeeppeeeeeeppeeppeeeeiii.ffffjjjjll..",
+            ".....lljfffff.iieeeeppeeeeeeppeeppeeeeeii.fffffjll....",
+            ".....llfffehhhe.iieeppppppeeppppppeeeii.ehhhefffll....",
+            ".......fffehhhe.iieeppppppeeppppppeeeii.ehhhefff......",
+            ".......fehhhiie.iiiieeeeeeeeeeeeeeeiiii.eiihhhef......",
+            "........ehhhiie.iiiieeeeeeeeeeeeeeeiiii.eiihhhe.......",
+            "........ieeeeee.iiieeeeiiiiiiiiieeeeiii.eeeeeei.......",
+            "........ieeeeiiriiiiiiiiiiiiiiiiiiiiiiiriieeeei.......",
+            ".........iiiiiirfffffffffsssssfffffffffriiiiii........",
+            ".........iiii..rfffffffffsssssfffffffffr..iiii........",
+            ".............ggrrrrrrrrrrrrrrrrrrrrrrrrrgg............",
+            ".............ggtttttrrrssrrrrrssrrrtttttgg............",
+            "...........rrggtttttrrrssrrrrrssrrrtttttggrr..........",
+            "...........ggrrrrtttrrrss.....ssrrrtttrrrrgg..........",
+            "...........ggrrrrrrrrssrr.....rrssrrrrrrrrgg..........",
+            "...........ggrrrrrrrrss.........ssrrrrrrrrgg..........",
+            "...........ssssssssssss.........ssssssssssss..........",
+            "...........ssssssssssss.........ssssssssssss..........",
+            "............ggggggggg.............ggggggggg...........",
+            "............fffffffff.............fffffffff...........",
+            "............fffffffff.............fffffffff...........",
+            "............eeeeeeeii.............iieeeeeee...........",
+            "............eeeeeeeii.............iieeeeeee...........",
+            "............eeeeeeeii.............iieeeeeee...........",
+            "............iieeeeeii.............iieeeeeii...........",
+            "............iieeeeeii.............iieeeeeii...........",
+            "...........uuvvvvvvuu.............uuvvvvvvuu..........",
+            "...........uuvvvvvvuu.............uuvvvvvvuu..........",
+            "........uuvvvuuuuuuuu.............uuuuuuuuvvvuu.......",
+            "........uuuuuuuuuuuuu.............uuuuuuuuuuuuu.......",
+            "........ffffuuuuuuuuu.............uuuuuuuuuffff.......",
+        };
         public const int PortraitW = 56, PortraitH = 72;
 
-        /// <summary>56 x 72 chunky player seen from the front, feet on the bottom row. skinTone 0 (light) to 5 (dark).</summary>
-        public static PixelCanvas Portrait(Team t, bool home, int jerseyNumber, int skinTone)
+        public static PixelCanvas Portrait(Team t, bool home, int jerseyNumber, int skinTone, bool headshot=false, int? seed=null)
         {
-            string key = Key(t, "portrait" + (home ? "H" : "A") + jerseyNumber + "s" + skinTone);
+            int id = (seed ?? t?.Roster?.Find(p => p.Number==jerseyNumber)?.AppearanceSeed ?? jerseyNumber) & 0x7fffffff;
+            string key = Key(t, $"28/{home}/{jerseyNumber}/{skinTone}/{id}/{headshot}");
             if (Cache.TryGetValue(key, out var c)) return c;
-            c = new PixelCanvas(PortraitW, PortraitH, Clear);
-            var u = Uniforms.For(t, home);
-            Color32 skin = Uniforms.Skin(skinTone), skinLo = Uniforms.Darken(skin, 0.2f);
-            Color32 primary = t != null ? Uniforms.Hex(t.PrimaryColor) : u.Helmet;
-            Color32 stripe = u.HelmetStripe;
-            if (Contrast(u.Helmet, stripe) < 40) stripe = Uniforms.Luma(u.Helmet) > 128 ? Ink : White;
-            Color32 mask = Uniforms.Luma(u.Helmet) > 170 ? new Color32(70, 74, 84, 255) : new Color32(214, 218, 224, 255);
-            Color32 number = home ? u.JerseyTrim : primary;
-            if (Contrast(u.Jersey, number) < 50) number = Uniforms.Luma(u.Jersey) > 128 ? Ink : White;
-            Color32 pantsStripe = Contrast(u.Pants, u.Jersey) >= 40 ? u.Jersey : u.JerseyTrim;
-            Color32 shoe = new Color32(30, 32, 38, 255), glove = new Color32(232, 234, 230, 255);
-
-            var p = new VectorPen(c);
-            // legs
-            p.Rect(16, 51, 11, 15, u.Pants); p.Rect(29, 51, 11, 15, u.Pants); p.Rect(16, 51, 24, 6, u.Pants);
-            p.Rect(16, 53, 2, 13, pantsStripe); p.Rect(38, 53, 2, 13, pantsStripe);
-            p.Rect(17, 63, 9, 6, u.Socks); p.Rect(30, 63, 9, 6, u.Socks);
-            p.Rect(17, 63, 9, 1.2f, White); p.Rect(30, 63, 9, 1.2f, White);
-            p.Rect(15, 68, 12, 4, shoe); p.Rect(29, 68, 12, 4, shoe);
-            p.Rect(15, 68, 12, 1, glove); p.Rect(29, 68, 12, 1, glove);
-            p.Rect(16, 50, 24, 2, Uniforms.Darken(u.Pants, 0.35f));                       // belt
-            // arms and hands
-            p.Rect(7, 41, 7, 13, skin); p.Rect(42, 41, 7, 13, skin);
-            p.Rect(12, 41, 2, 13, skinLo); p.Rect(42, 41, 2, 13, skinLo);
-            p.Rect(7, 46, 7, 2, u.JerseyTrim); p.Rect(42, 46, 7, 2, u.JerseyTrim);        // arm bands
-            p.Rect(6.5f, 54, 8, 6, glove); p.Rect(41.5f, 54, 8, 6, glove);
-            // jersey with wide shoulder pads
-            p.Poly(u.Jersey, 6, 34, 13, 28.5f, 43, 28.5f, 50, 34, 50.5f, 42, 41.5f, 42, 41, 51, 15, 51, 14.5f, 42, 5.5f, 42);
-            p.Rect(5.5f, 40, 9, 2, u.JerseyTrim); p.Rect(41.5f, 40, 9, 2, u.JerseyTrim);  // sleeve cuffs
-            p.Poly(u.JerseyTrim, 22, 28.5f, 34, 28.5f, 28, 33.5f);                        // collar
-            p.Poly(skin, 24.5f, 28.5f, 31.5f, 28.5f, 28, 31.5f);
-            p.Shade(0, 28, 56, 52, (x, y) => y > 47.5f && y < 51f, 0.14f);
-            string num = Mathf.Clamp(jerseyNumber, 0, 99).ToString();
-            PixelText.Draw(c, num, 28, 37, number, PixFont.Big, Align.Center);
-            // helmet
-            p.Ellipse(28, 14.5f, 13.5f, 13.5f, u.Helmet);
-            p.Rect(15.5f, 16, 25, 10, u.Helmet);                                          // cheeks
-            p.Rect(26.5f, 1, 3, 9, stripe);
-            p.Shade(0, 0, 56, 30, (x, y) => x > 36 && (x - 28) * (x - 28) + (y - 14.5f) * (y - 14.5f) > 100, 0.2f);
-            p.Shade(0, 0, 56, 30, (x, y) => (x - 21) * (x - 21) / 12f + (y - 6.5f) * (y - 6.5f) / 5f <= 1f, -0.32f);
-            // face opening
-            p.Poly(skin, 19, 13.5f, 37, 13.5f, 37.5f, 22, 34, 26.5f, 22, 26.5f, 18.5f, 22);
-            p.Rect(19, 13.5f, 18, 1.5f, skinLo);
-            p.Rect(22, 16.5f, 3, 2.5f, Ink); p.Rect(31, 16.5f, 3, 2.5f, Ink);
-            p.Rect(22, 16.5f, 1, 1, White); p.Rect(31, 16.5f, 1, 1, White);
-            // facemask
-            p.Line(17, 20.5f, 39, 20.5f, 1.6f, mask); p.Line(18, 24.5f, 38, 24.5f, 1.6f, mask);
-            p.Line(28, 20.5f, 28, 27.5f, 1.6f, mask); p.Line(21, 27.5f, 35, 27.5f, 1.6f, mask);
-            p.Line(17.5f, 19, 20, 27.5f, 1.6f, mask); p.Line(38.5f, 19, 36, 27.5f, 1.6f, mask);
-            VectorPen.Outline(c, Ink);
-            Cache[key] = c;
+            c = new PixelCanvas(headshot ? 66 : PortraitW,PortraitH,Clear);
+            var u=Uniforms.For(t,home);
+            var skin=Uniforms.Skin(skinTone);
+            var hair=(id%5) switch {
+                0=>new Color32(54,34,56,255), 1=>new Color32(43,32,36,255),
+                2=>new Color32(94,53,38,255), 3=>new Color32(145,83,44,255),
+                _=>new Color32(38,32,44,255)};
+            var colors=new Color32[128];
+            colors['c']=hair; colors['d']=Uniforms.Lighten(hair,.14f);
+            colors['e']=u.Jersey; colors['f']=new Color32(248,237,206,255);
+            colors['g']=u.JerseyTrim; colors['h']=Uniforms.Lighten(u.Jersey,.13f);
+            colors['i']=Uniforms.Darken(u.Jersey,.19f); colors['j']=skin;
+            colors['k']=new Color32(36,28,44,255); colors['l']=Uniforms.Darken(skin,.23f);
+            colors['o']=new Color32(224,133,112,255); colors['p']=u.Jersey;
+            colors['q']=Uniforms.Lighten(skin,.15f); colors['r']=u.Pants;
+            colors['s']=Uniforms.Darken(u.Pants,.18f); colors['t']=Uniforms.Lighten(u.Pants,.12f);
+            colors['u']=new Color32(36,37,53,255); colors['v']=new Color32(56,59,80,255);
+            int scale=headshot ? 2 : 1;
+            for(int y=0;y<(headshot?33:70);y++)
+            for(int x=0;x<54;x++)
+            {
+                char part=Native28[y][x];
+                if (y<6 && id%4==1 && y<3) continue;
+                if (y<7 && id%4==2 && x>19 && x<35 && y>0) part=y==1?'d':'c';
+                if (y>=15 && y<=24 && (part=='c'||part=='d') && (id/5)%3!=0)
+                    part=(id/5)%3==1 || y<20 ? 'j':'l';
+                if (part=='.') continue;
+                Color32 ink = y>56 && part=='e' ? u.Socks : colors[part];
+                c.FillRect(c.Width/2+(x-27)*scale, c.Height-(y+1)*scale-(headshot?5:2),scale,scale,ink);
+            }
+            if (!headshot)
+                PixelText.Draw(c,jerseyNumber.ToString(),28,33,Uniforms.TextOn(u.Jersey),PixFont.Big,Align.Center);
+            Cache[key]=c;
             return c;
         }
     }

@@ -17,6 +17,15 @@ start "" /wait "%editor%" -batchmode -quit -nographics -buildTarget Win64 -proje
 if errorlevel 1 goto failed
 if not exist "%game%" goto failed
 :play
+if exist "%CD%\InitialSaves\league.json" if not exist "%CD%\Builds\GameDay\Saves\league.json" (
+  if not exist "%CD%\Builds\GameDay\Saves" mkdir "%CD%\Builds\GameDay\Saves"
+  copy /-Y "%CD%\InitialSaves\league.json" "%CD%\Builds\GameDay\Saves\league.json" >nul
+  if errorlevel 1 (
+    echo Could not copy the initial league. Your original save is unchanged.
+    pause
+    exit /b 1
+  )
+)
 start "" "%game%" -screen-fullscreen 0 -screen-width 1280 -screen-height 720
 exit /b 0
 :failed

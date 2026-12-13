@@ -34,7 +34,7 @@ namespace ProPixelFootball
             s = new Sprite[n];
             for (int f = 0; f < n; f++)
             {
-                s[f] = Sprite.Create(tex, new Rect(f * w, 0, w, h), new Vector2(.5f, .1f), 40, 0, SpriteMeshType.FullRect);
+                s[f] = Sprite.Create(tex, new Rect(f * w, 0, w, h), new Vector2(.5f, .1f), 37, 0, SpriteMeshType.FullRect);
                 s[f].name = tex.name + " " + f;
             }
             strips[key] = s;
@@ -68,6 +68,12 @@ namespace ProPixelFootball
             }
             Shades(1,c.Skin); Shades(4,c.Jersey); Shades(9,c.Helmet); Shades(12,c.Pants);
             pal[7] = c.JerseyTrim; pal[8] = Uniforms.TextOn(c.Jersey); pal[15] = c.Socks;
+            pal[16] = c.HelmetStripe;
+            if (Uniforms.Luma(c.Helmet)<55)
+            {
+                pal[9]=Uniforms.Lighten(c.Helmet,.10f);
+                pal[11]=Uniforms.Lighten(c.Helmet,.23f);
+            }
             int dir = (int)facing;
             int view = dir == 2 ? 2 : dir == 6 ? 3 : dir >= 3 && dir <= 5 ? 1 : 0;
             int variant = ((c.Appearance == 0 ? number : c.Appearance) & 0x7fffffff) % 6;
@@ -114,7 +120,7 @@ namespace ProPixelFootball
                 int v = y - (view < 2 ? 42 : 34);
                 if (u>=0 && u<size*4*text.Length && v>=0 && v<5*size && u/size%4<3 &&
                     digits[text[u/size/4]-'0'][v/size*3+u/size%4]=='1') index=8;
-                if (index==16 && y<27) index=7;
+                if (index==16 && y>=27) { Put(px,py,new Color32(248,237,206,255)); continue; }
                 Put(px,py,pal[index]);
             }
             if (ball)

@@ -22,6 +22,7 @@ namespace ProPixelFootball
         FieldCameraController cam;
         PracticePlay play;
         UiHost host;
+        Sprite stadium;
         CoinToss toss;
         PregameIntro intro;
         GameHud hud;
@@ -56,6 +57,7 @@ namespace ProPixelFootball
 
         void OnDestroy()
         {
+            if (stadium != null) { Destroy(stadium.texture); Destroy(stadium); }
             if (play != null)
             {
                 play.PlayStarted -= OnPlayStarted;
@@ -68,6 +70,18 @@ namespace ProPixelFootball
 
         void BeginIntro()
         {
+            var field = GameObject.Find("Field")?.GetComponent<SpriteRenderer>();
+            if (field != null)
+            {
+                var style = new FieldStyle {
+                    BottomEndZone = Uniforms.Hex(MatchSetup.Home.PrimaryColor),
+                    TopEndZone = Uniforms.Hex(MatchSetup.Away.PrimaryColor),
+                    BottomEndZoneText = MatchSetup.Home.Nickname.ToUpperInvariant(),
+                    TopEndZoneText = MatchSetup.Away.Nickname.ToUpperInvariant()
+                };
+                stadium = FieldPainter.PaintField(style,MatchSetup.Home).ToSprite(new Vector2(.5f,.5f),"Home turf");
+                field.sprite = stadium;
+            }
             Current = Phase.Intro;
             if (play != null)
             {
@@ -167,6 +181,7 @@ namespace ProPixelFootball
 
         void OnPlayStarted()
         {
+            host.Sound.Snap();
             downAtSnap = play != null ? play.Down : 1;
             playClock = -1f;
             if (Current != Phase.Game) return;
@@ -175,6 +190,7 @@ namespace ProPixelFootball
 
         void OnPlayEnded(PracticePlay.PlayResult r)
         {
+            host.Sound.End(r.Touchdown, r.OutOfBounds);
             if (hud == null) return;
             bool game = Current == Phase.Game;
             int side = state.HomeHasBall ? 1 : 0;

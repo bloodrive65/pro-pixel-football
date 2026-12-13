@@ -18,7 +18,8 @@ namespace ProPixelFootball
 
         static League fallbackLeague;
 
-        readonly System.Random rng = new System.Random(1337);
+        static readonly System.Random rng = new System.Random();
+        float randomized;
         readonly MenuInput fallbackInput = new MenuInput();
 
         List<Team> teams = new List<Team>();
@@ -103,6 +104,7 @@ namespace ProPixelFootball
         {
             lastInput = input;
             animTime += dt;
+            randomized = Math.Max(0, randomized - dt);
 
             if (teams == null || teams.Count < 2) LoadTeams();
 
@@ -193,11 +195,15 @@ namespace ProPixelFootball
         {
             int count = teams.Count;
             if (count < 2) return;
-            int a = rng.Next(count);
-            int h = rng.Next(count - 1);
-            if (h >= a) h++;
+            // Draw without replacement and change both columns, even on a fresh visit.
+            int a = rng.Next(count-1);
+            if (a >= awayIndex) a++;
+            int h = rng.Next(count - (a==homeIndex ? 1 : 2));
+            if (h >= Math.Min(a,homeIndex)) h++;
+            if (a!=homeIndex && h >= Math.Max(a,homeIndex)) h++;
             awayIndex = a;
             homeIndex = h;
+            randomized = 1.5f;
             SaveSelection();
             RefreshTargets(snap: false);
         }
@@ -262,7 +268,7 @@ namespace ProPixelFootball
             MenuInput activeInput = lastInput ?? (Host != null ? Host.Input : fallbackInput);
 
             UiTheme.Backdrop(ui);
-            UiTheme.TitleBar(ui, "EXHIBITION GAME");
+            UiTheme.TitleBar(ui, randomized>0 ? "NEW MATCHUP: " + away.Id + " AT " + home.Id : "EXHIBITION GAME");
 
             // Upper dark stage behind team logos and ratings
             ui.GradientV(0, 24, PixelUI.W, 108, new Color32(18, 21, 27, 255), new Color32(10, 12, 16, 255));

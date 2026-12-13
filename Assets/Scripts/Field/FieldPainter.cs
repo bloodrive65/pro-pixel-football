@@ -31,7 +31,7 @@ namespace ProPixelFootball
     {
         const int P = FieldSpace.PixelsPerYard;
 
-        public static PixelCanvas PaintField(FieldStyle s)
+        public static PixelCanvas PaintField(FieldStyle s, Team home = null)
         {
             int mx = FieldSpace.MarginPixelsAcross, my = FieldSpace.MarginPixelsAlong;
             int fw = FieldSpace.FieldPixelsAcross, fl = FieldSpace.FieldPixelsAlong;
@@ -116,10 +116,18 @@ namespace ProPixelFootball
 
             // Midfield logo (covers the 50 line like a real field).
             int cx = mx + fw / 2, cy = my + 60 * P;
-            c.FillEllipse(cx, cy, 62, 44, s.Lines);
-            c.FillEllipse(cx, cy, 59, 41, s.MidfieldLogoFill);
-            int mw = PixelFont.MeasureWidth(s.MidfieldText, 4);
-            c.Text(s.MidfieldText, cx - mw / 2, cy - PixelFont.GlyphH * 2, 4, s.Lines);
+            if (home != null)
+            {
+                var badge = TeamArt.EmblemLarge(home);
+                c.Blit(badge, cx-badge.Width/2, cy-badge.Height/2);
+            }
+            else
+            {
+                c.FillEllipse(cx, cy, 62, 44, s.Lines);
+                c.FillEllipse(cx, cy, 59, 41, s.MidfieldLogoFill);
+                int mw = PixelFont.MeasureWidth(s.MidfieldText, 4);
+                c.Text(s.MidfieldText, cx - mw / 2, cy - PixelFont.GlyphH * 2, 4, s.Lines);
+            }
 
             // End zone lettering: bottom reads normally, top is upside down.
             DrawEndZoneText(c, s.BottomEndZoneText, mx, my, fw, s.EndZoneText, 0);

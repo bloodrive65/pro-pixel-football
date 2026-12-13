@@ -4,6 +4,8 @@ Use a clean Windows checkout with Git LFS assets present and Unity 6000.6.12f1 i
 
 ## Playtest
 
+Update 2: Press R or Square in Exhibition, or click the random footer prompt. Both columns should change and the title should name the new matchup. Roster changes still require confirmation. Check that the selected replacement follows the jersey number after sorting. Settings > Volume: Left/Right changes level and Confirm toggles mute. Listen for the original menu loop, crowd, snap, contact and whistle. Check the home badge at midfield before and after a possession change, helmet-free pregame headshots and uncropped score strip.
+
 Choose Exhibition, select teams, and follow the prompts into the coin toss. Confirm that the regular formation stays hidden until the opening drive. Cross or Enter snaps. Let the AI run or steer with the left stick, D-pad, WASD or arrows. The circle follows the running back on offense or middle linebacker on defense. R2 or Left Shift sprints. Options or Esc opens pause, free camera and return to menu.
 
 Test a tackle, the walk back to the line, a first down and a possession change. Verify that the team with the ball, selected player and score strip agree. This is a rushing prototype, not a complete football game: no full playbook, passing, special teams, franchise loop or complete rules yet. Verify controller prompts and timing on physical hardware.

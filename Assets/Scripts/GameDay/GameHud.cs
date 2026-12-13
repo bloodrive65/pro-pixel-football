@@ -161,7 +161,7 @@ namespace ProPixelFootball
             {
                 x = TeamBlock(ui, s.Away, s.AwayScore, !s.HomeHasBall, false, x, by, bh) + 4;
                 x = TeamBlock(ui, s.Home, s.HomeScore, s.HomeHasBall, true, x, by, bh) + 8;
-                x = Box(ui, x, by, 74, bh, s.QuarterText + "  " + s.ClockText, s.Final ? UiTheme.Accent : UiTheme.Text) + 4;
+                x = Box(ui, x, by, 76, bh, s.QuarterText + " " + s.ClockText, s.Final ? UiTheme.Accent : UiTheme.Text) + 4;
             }
             else
             {
@@ -169,8 +169,8 @@ namespace ProPixelFootball
             }
             if (!s.Final)
             {
-                x = Box(ui, x, by, 64, bh, s.DownText, UiTheme.Text) + 4;
-                x = Box(ui, x, by, 58, bh, s.SpotText, UiTheme.Text) + 4;
+                x = Box(ui, x, by, 68, bh, s.DownText, UiTheme.Text) + 4;
+                x = Box(ui, x, by, 56, bh, s.SpotText, UiTheme.Text) + 4;
                 if (s.PlayClock >= 0 && !s.Practice)
                     x = Box(ui, x, by, 26, bh, ":" + Mathf.Clamp(s.PlayClock, 0, 99).ToString("00"),
                         s.PlayClock <= 5 ? UiTheme.Accent : UiTheme.Text) + 4;
@@ -230,7 +230,8 @@ namespace ProPixelFootball
         {
             ui.Fill(x, y, w, h, UiTheme.Line);
             ui.Fill(x + 1, y + 1, w - 2, h - 2, UiTheme.Bg0);
-            ui.Text(PixelUI.Fit(text, w - 6, PixFont.Body), x + w / 2, y + (h - PixelUI.CapHeight(PixFont.Body)) / 2, c, PixFont.Body, Align.Center);
+            var font = PixelUI.Measure(text, PixFont.Body) <= w-4 ? PixFont.Body : PixFont.Small;
+            ui.Text(text, x + w / 2, y + (h - PixelUI.CapHeight(font)) / 2, c, font, Align.Center);
             return x + w;
         }
 

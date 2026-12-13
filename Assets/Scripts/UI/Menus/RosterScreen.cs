@@ -65,10 +65,9 @@ namespace ProPixelFootball
                 var t = team;
                 Host?.Push(new ConfirmDialog("Randomize player?", () =>
                 {
-                    int idx = t.Roster.IndexOf(p);
-                    LeagueGenerator.RandomizePlayer(GameSession.League, t, p, new System.Random());
-                    // keep the cursor on the new player in the same spot
-                    if (idx >= 0) table.Selected = Math.Min(idx, t.Roster.Count - 1);
+                    var replacement = LeagueGenerator.RandomizePlayer(GameSession.League, t, p, new System.Random());
+                    table.Selected = t.Roster.IndexOf(replacement);
+                    table.Clamp();
                     TeamArt.Forget();
                     MenuServices.AutoSave("randomized player");
                 }, ShortName(p) + "  " + p.Position));

@@ -25,10 +25,10 @@ namespace ProPixelFootball
         {
             if (SaveHook != null)
             {
-                try { SaveHook(reason); SavedTick.Show(); }
+                try { SaveHook(reason); SavedTick.Show(reason); }
                 catch (Exception) { SavedTick.ShowFailed(); }
             }
-            else SavedTick.Show();
+            else SavedTick.Show(reason);
         }
 
         public static string SaveFolder => SaveFolderHook != null ? SaveFolderHook() : "C:/Games/Pro Pixel Football/Saves";
@@ -45,7 +45,12 @@ namespace ProPixelFootball
         static float timer;
         static bool failed;
 
-        public static void Show() { timer = Duration; failed = false; }
+        static string message;
+        public static void Show(string reason=null)
+        {
+            timer = Duration; failed = false;
+            message = reason != null && reason.StartsWith("randomized") ? reason + " / saved" : "saved";
+        }
         public static void ShowFailed() { timer = Duration * 2f; failed = true; }
         public static void Advance(float dt) { if (timer > 0f) timer = Math.Max(0f, timer - dt); }
         public static bool Visible => timer > 0f;
@@ -58,7 +63,7 @@ namespace ProPixelFootball
             // Slide in quickly, hold, fade out at the end.
             float a = age < 0.12f ? age / 0.12f : timer < 0.35f ? timer / 0.35f : 1f;
             byte alpha = (byte)Mathf.Clamp(a * 255f, 0f, 255f);
-            string label = failed ? "not saved" : "saved";
+            string label = failed ? "not saved" : message;
             int tw = PixelUI.Measure(label, PixFont.Small);
             int w = tw + 17, h = 11;
             int x = PixelUI.W - w - 6, y = PixelUI.H - 22 - h;
@@ -247,6 +252,13 @@ namespace ProPixelFootball
         readonly Action onNo;
         readonly string yesLabel, noLabel;
         public bool YesSelected;                // false = No (default)
+        Rect yesArea, noArea;
+        public void Click(Vector2 p, MenuInput input)
+        {
+            if (!yesArea.Contains(p) && !noArea.Contains(p)) return;
+            YesSelected = yesArea.Contains(p);
+            input.Confirm = true;
+        }
         float t;
 
         public override bool Opaque => false;
@@ -293,6 +305,8 @@ namespace ProPixelFootball
             int bw = 64, bh = 18, gap = 14;
             int by = y + h - bh - 10;
             int bx0 = PixelUI.W / 2 - bw - gap / 2, bx1 = PixelUI.W / 2 + gap / 2;
+            yesArea = new Rect(bx0,by,bw,bh);
+            noArea = new Rect(bx1,by,bw,bh);
             DrawButton(ui, bx0, by, bw, bh, yesLabel, YesSelected);
             DrawButton(ui, bx1, by, bw, bh, noLabel, !YesSelected);
             if (lastInput != null) ui.Footer(lastInput, "Back", "cancel", "Confirm", "select");

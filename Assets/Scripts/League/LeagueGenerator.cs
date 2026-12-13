@@ -154,7 +154,7 @@ namespace ProPixelFootball
         }
 
         /// <summary>Re-rolls one player. Keeps his position and jersey number.</summary>
-        public static void RandomizePlayer(League league, Team team, Player player, Random rng)
+        public static Player RandomizePlayer(League league, Team team, Player player, Random rng)
         {
             int depth = Math.Max(0, team.Roster.FindAll(p => p.Position == player.Position).IndexOf(player));
             var fresh = MakePlayer(league, player.Position, depth, new HashSet<int>(), rng);
@@ -162,6 +162,7 @@ namespace ProPixelFootball
             int idx = team.Roster.IndexOf(player);
             team.Roster[idx] = fresh;
             SortRoster(team);
+            return fresh;
         }
 
         public static void RandomizeCoach(Coach coach, Random rng)

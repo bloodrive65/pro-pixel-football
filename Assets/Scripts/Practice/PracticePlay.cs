@@ -74,7 +74,7 @@ namespace ProPixelFootball
             new Vector2(-2.5f, 1.3f), new Vector2(0.9f, 1.3f), new Vector2(-4.6f, 1.4f), new Vector2(4.7f, 1.4f), // DT, DT, DE, DE
             new Vector2(-4.2f, 5f), new Vector2(0.3f, 5.2f), new Vector2(4.4f, 5f),                            // LBs
             new Vector2(-17.5f, 6f), new Vector2(15.5f, 6f),                                                   // CBs
-            new Vector2(-8f, 12f), new Vector2(8f, 12f),                                                       // safeties
+            new Vector2(-8f, 10.6f), new Vector2(8f, 10.6f),                                                  // safeties
         };
         // offense index -> the defender he blocks (-1 = none)
         static readonly int[] BlockAssign = { 1, 0, 5, 2, 3, 6, 7, 8, -1, -1, 4 };
@@ -306,7 +306,7 @@ namespace ProPixelFootball
             }
             if (Current == State.Whistle && whistleTime < 1.6f && !resetToStart)
                 return FieldSpace.ToWorld(ballPos.y + 2f, ballPos.x * 0.7f + FieldSpace.FieldWidth * 0.15f);
-            return FieldSpace.ToWorld(los + 3f, FieldSpace.FieldWidth * 0.5f);
+            return FieldSpace.ToWorld(los + 2.4f, ballAcross);
         }
 
         // ------------------------------------------------------------------ line up

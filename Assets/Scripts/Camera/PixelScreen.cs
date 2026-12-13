@@ -23,7 +23,7 @@ namespace ProPixelFootball
         public Preset[] Presets =
         {
             new Preset("Close", 320, 180),
-            new Preset("Game", 480, 270),
+            new Preset("Game", 384, 216),
             new Preset("Wide", 640, 360),
             new Preset("Full field", 2400, 1350),
         };
@@ -139,10 +139,8 @@ namespace ProPixelFootball
             lastScreenH = Screen.height;
             var p = Presets[CurrentPreset];
             float fit = Mathf.Min(Screen.width / (float)p.Width, Screen.height / (float)p.Height);
-            // Whole-number scale of the logical preset (crisp, square pixels) unless that would leave big black
-            // borders, e.g. in a small editor Game tab. At 1080p the Game preset is 4x, i.e. its 1920 px RT shows 1:1.
-            float scale = fit >= 1f && Mathf.Floor(fit) / fit >= 0.85f ? Mathf.Floor(fit) : fit;
-            image.rectTransform.sizeDelta = new Vector2(p.Width * scale, p.Height * scale);
+            // Use exactly the same 16:9 viewport as the HUD at every window size.
+            image.rectTransform.sizeDelta = new Vector2(p.Width * fit, p.Height * fit);
         }
 
         void OnValidate()

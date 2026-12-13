@@ -115,10 +115,17 @@ namespace ProPixelFootball
 
         void AddCaptains(Team team, bool home, Vector2[] spots)
         {
-            var colors = team != null ? Uniforms.For(team, home) : (home ? TeamColors.Home() : TeamColors.Away());
             var numbers = CaptainNumbers(team);
             for (int i = 0; i < spots.Length; i++)
             {
+                var colors = Uniforms.For(team,home);
+                var player = team?.Roster?.Find(p=>p.Number==numbers[i]);
+                if (player!=null)
+                {
+                    colors.Skin=Uniforms.Skin(player.SkinTone);
+                    colors.Appearance=player.AppearanceSeed;
+                    colors.Build=player.WeightLbs>=280 ? 1 : player.WeightLbs<200 ? -1 : 0;
+                }
                 var c = new Captain { Colors = colors, Home = home, Number = numbers[i], Index = i, Phase = i * 0.37f + (home ? 0.2f : 0f) };
                 c.Sr = Spawn((home ? "Home" : "Away") + " Captain " + (i + 1), Mid(spots[i].x, spots[i].y), null, true);
                 captains.Add(c);
@@ -147,6 +154,7 @@ namespace ProPixelFootball
             go.transform.position = FieldSpace.SnapToPixel(pos);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
+            if (ysort && sprite!=null) go.transform.localScale=new Vector3(.78f,.78f,1);
             if (ysort) go.AddComponent<YSort>();
             spawned.Add(go);
             return sr;

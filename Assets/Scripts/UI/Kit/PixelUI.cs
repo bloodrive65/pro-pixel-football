@@ -204,6 +204,7 @@ namespace ProPixelFootball
         /// Footer(input, "Back", "back", "Action", "random", "Confirm", "continue").
         /// "Confirm" sits on the right, everything else lines up from the left.
         /// </summary>
+        public readonly Dictionary<string, Rect> FooterActions = new Dictionary<string, Rect>();
         public void Footer(MenuInput input, params string[] actionLabelPairs)
         {
             int top = H - FooterHeight;
@@ -218,12 +219,15 @@ namespace ProPixelFootball
                 {
                     int w = MeasurePrompt(input, action, label);
                     right -= w;
+                    FooterActions[action] = new Rect(right,top,w,FooterHeight);
                     Prompt(right, y, input, action, label, UiTheme.Text);
                     right -= 12;
                 }
                 else
                 {
-                    left += Prompt(left, y, input, action, label, UiTheme.Text) + 12;
+                    int width = Prompt(left, y, input, action, label, UiTheme.Text);
+                    FooterActions[action] = new Rect(left,top,width,FooterHeight);
+                    left += width + 12;
                 }
             }
         }

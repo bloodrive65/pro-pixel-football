@@ -143,7 +143,7 @@ namespace ProPixelFootball
         void DrawStar(PixelUI ui, Team t, bool home, Player p, int cx, byte alpha, int posX, int ovrX)
         {
             if (t == null || p == null) return;
-            var portrait = TeamArt.Portrait(t, home, p.Number, p.SkinTone);
+            var portrait = TeamArt.Portrait(t, home, p.Number, p.SkinTone, true, p.AppearanceSeed);
             if (portrait != null)
                 ui.Sprite(portrait, cx - portrait.Width / 2, BandTop + 82 - portrait.Height, 1, false, alpha);
             if (alpha < 200) return;

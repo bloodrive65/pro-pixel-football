@@ -1,70 +1,173 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.DualShock;
-using UnityEngine.InputSystem.Switch;
-using UnityEngine.UI;
 
 namespace ProPixelFootball
 {
     /// <summary>
-    /// Game camera for the practice field. Two modes:
-    ///  - Broadcast (default): sits behind the offense and follows the ball automatically.
-    ///  - Free camera: press Pause; the game stops and you move the camera yourself. Press Pause again to resume.
-    /// Works with PlayStation, Xbox and Switch controllers and with keyboard. Every action fires on the
-    /// button press (no delay, one press = one action).
-    ///
-    /// Controller: Cross (A) = snap, Options (Menu) = pause / free camera, L1 / R1 = zoom.
-    ///             While paused: left stick / D-pad = move, Triangle (Y) = jump to a spot, hold R2 = faster.
-    /// Keyboard:   Space = snap, P or Esc = pause, Q / E = zoom.
-    ///             While paused: WASD / arrows = move, Tab = jump, R = back to the ball, hold Shift = faster.
+    /// Game camera on the field. Three modes:
+    ///  - Follow: broadcast camera that glides after the ball (PracticePlay.CameraFocus).
+    ///  - Scripted: pregame moves. GlideTo(point, seconds) with easing, then it holds there until
+    ///    ReleaseToFollow() (it then eases back onto the ball by itself).
+    ///  - Free: chosen from the pause menu; stick / WASD moves, L1 / R1 (Q / E) zooms, hold R2 / Shift = faster.
+    /// The position is always snapped to whole pixels so the art stays crisp. No on-screen text of its own:
+    /// prompts and menus are drawn by the game HUD (UiHost overlay).
     /// </summary>
     [RequireComponent(typeof(PixelScreen))]
     public class FieldCameraController : MonoBehaviour
     {
-        public float MoveSpeed = 30f;        // yards per second
+        public enum Mode { Follow, Scripted, Free }
+        public enum Ease { Linear, InOut, Out }
+
+        public float MoveSpeed = 30f;        // free camera, yards per second
         public float FastMultiplier = 2.5f;
         public float StickDeadZone = 0.2f;
-        public float FollowSharpness = 5f;   // higher = camera catches up faster
+        public float FollowSharpness = 5f;   // higher = catches up with the ball faster
 
-        enum Device { Keyboard, PlayStation, Xbox, Switch }
-
-        static readonly Vector2[] JumpSpots =
-        {
-            new Vector2(0, 0),     // midfield
-            new Vector2(0, -50),   // bottom goal line
-            new Vector2(0, 50),    // top goal line
-        };
+        public Mode Current { get; private set; } = Mode.Follow;
+        /// <summary>Un-snapped camera position (world units).</summary>
+        public Vector3 Position => position;
+        /// <summary>True while a scripted glide is still moving.</summary>
+        public bool Gliding => Current == Mode.Scripted && glideT < glideDur;
 
         PracticePlay play;
-        bool FreeCamera => play == null || play.Paused;
-
         PixelScreen screen;
-        Vector3 position;           // un-snapped camera position
-        int jumpIndex;
-        Device lastDevice = Device.Keyboard;
-        Text promptText, infoText, statusText;
+        Vector3 position;
+        bool started;
+
+        // scripted glide
+        Vector3 glideFrom, glideTo;
+        float glideT, glideDur;
+        Ease glideEase;
+        Action onArrive;
+
+        Mode beforeFree = Mode.Follow;
+
+        void Awake()
+        {
+            screen = GetComponent<PixelScreen>();
+            position = new Vector3(transform.position.x, transform.position.y, transform.position.z);
+        }
 
         void Start()
         {
-            screen = GetComponent<PixelScreen>();
-            play = FindFirstObjectByType<PracticePlay>();
-            position = new Vector3(0, 0, transform.position.z);
-            if (play != null) { var f = play.CameraFocus(); position.x = f.x; position.y = f.y; }
-            BuildHud();
+            if (play == null) play = FindFirstObjectByType<PracticePlay>();
+            if (!started && Current == Mode.Follow && play != null)
+            {
+                var f = play.CameraFocus();
+                position.x = f.x; position.y = f.y;
+            }
+            started = true;
             Apply();
         }
+
+        // ---------------- scripted API ----------------
+
+        /// <summary>Cut straight to a point and hold there (scripted mode).</summary>
+        public void JumpTo(Vector3 world)
+        {
+            Current = Mode.Scripted;
+            position.x = world.x; position.y = world.y;
+            glideFrom = glideTo = position;
+            glideT = glideDur = 0f;
+            onArrive = null;
+            started = true;
+            Apply();
+        }
+
+        /// <summary>Glide from where the camera is now to a world point over 'seconds', then hold there.</summary>
+        public void GlideTo(Vector3 world, float seconds, Ease ease = Ease.InOut, Action arrived = null)
+        {
+            Current = Mode.Scripted;
+            started = true;
+            glideFrom = position;
+            glideTo = new Vector3(world.x, world.y, position.z);
+            glideDur = Mathf.Max(0.0001f, seconds);
+            glideT = 0f;
+            glideEase = ease;
+            onArrive = arrived;
+        }
+
+        /// <summary>Stop where the camera is now and hold (scripted mode).</summary>
+        public void Hold()
+        {
+            Current = Mode.Scripted;
+            glideFrom = glideTo = position;
+            glideT = glideDur = 0f;
+            onArrive = null;
+        }
+
+        /// <summary>Back to the broadcast camera: it eases onto the ball by itself.</summary>
+        public void ReleaseToFollow()
+        {
+            Current = Mode.Follow;
+            onArrive = null;
+        }
+
+        /// <summary>Free camera on / off (from the pause menu). Off returns to the previous mode.</summary>
+        public void SetFree(bool on)
+        {
+            if (on && Current != Mode.Free) { beforeFree = Current; Current = Mode.Free; }
+            else if (!on && Current == Mode.Free)
+            {
+                Current = beforeFree == Mode.Free ? Mode.Follow : beforeFree;
+                if (Current == Mode.Scripted) { glideFrom = position; glideT = glideDur; }
+                screen.SetPreset(screen.StartPreset);
+            }
+        }
+
+        public void ZoomIn() => screen.ZoomIn();
+        public void ZoomOut() => screen.ZoomOut();
+
+        // ---------------- per frame ----------------
 
         // LateUpdate: runs after the players move, so the camera never lags a frame behind them.
         void LateUpdate()
         {
-            DetectDevice();
+            if (play == null) play = FindFirstObjectByType<PracticePlay>();
+            float dt = Time.unscaledDeltaTime;
 
+            switch (Current)
+            {
+                case Mode.Scripted:
+                    if (glideT < glideDur)
+                    {
+                        glideT = Mathf.Min(glideDur, glideT + dt);
+                        float k = Eval(glideEase, glideT / glideDur);
+                        position.x = Mathf.LerpUnclamped(glideFrom.x, glideTo.x, k);
+                        position.y = Mathf.LerpUnclamped(glideFrom.y, glideTo.y, k);
+                        if (glideT >= glideDur)
+                        {
+                            var cb = onArrive;
+                            onArrive = null;
+                            cb?.Invoke();
+                        }
+                    }
+                    break;
+
+                case Mode.Follow:
+                    if (play != null)
+                    {
+                        Vector3 focus = play.CameraFocus();
+                        float k = 1f - Mathf.Exp(-FollowSharpness * dt);
+                        position.x = Mathf.Lerp(position.x, focus.x, k);
+                        position.y = Mathf.Lerp(position.y, focus.y, k);
+                    }
+                    break;
+
+                case Mode.Free:
+                    FreeMove(dt);
+                    break;
+            }
+            Apply();
+        }
+
+        void FreeMove(float dt)
+        {
             var kb = Keyboard.current;
             var pad = Gamepad.current;
-
             Vector2 move = Vector2.zero;
-            bool fast = false, zoomIn = false, zoomOut = false, jump = false, reset = false, snap = false, pause = false, toMenu = false;
-
+            bool fast = false, zoomIn = false, zoomOut = false;
             if (kb != null)
             {
                 if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) move.x -= 1;
@@ -74,13 +177,7 @@ namespace ProPixelFootball
                 fast |= kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
                 zoomIn |= kb.qKey.wasPressedThisFrame;
                 zoomOut |= kb.eKey.wasPressedThisFrame;
-                jump |= kb.tabKey.wasPressedThisFrame;
-                reset |= kb.rKey.wasPressedThisFrame;
-                snap |= kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame;
-                pause |= kb.pKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame;
-                toMenu |= kb.backspaceKey.wasPressedThisFrame || kb.mKey.wasPressedThisFrame;
             }
-
             if (pad != null)
             {
                 Vector2 stick = pad.leftStick.ReadValue();
@@ -89,59 +186,28 @@ namespace ProPixelFootball
                 fast |= pad.rightTrigger.ReadValue() > 0.5f;
                 zoomIn |= pad.leftShoulder.wasPressedThisFrame;
                 zoomOut |= pad.rightShoulder.wasPressedThisFrame;
-                jump |= pad.buttonNorth.wasPressedThisFrame;
-                snap |= pad.buttonSouth.wasPressedThisFrame;
-                pause |= pad.startButton.wasPressedThisFrame;
-                toMenu |= pad.buttonEast.wasPressedThisFrame;
             }
-
             if (zoomIn) screen.ZoomIn();
             if (zoomOut) screen.ZoomOut();
-            if (pause && play != null) play.TogglePause();
+            if (move.sqrMagnitude > 1f) move.Normalize();
+            float speed = MoveSpeed * (fast ? FastMultiplier : 1f);
+            position += new Vector3(move.x, move.y, 0f) * speed * dt;   // up on the stick = up the field
+        }
 
-            if (FreeCamera && toMenu && Application.CanStreamedLevelBeLoaded("MainMenu"))
+        static float Eval(Ease e, float t)
+        {
+            t = Mathf.Clamp01(t);
+            switch (e)
             {
-                UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
-                return;
+                case Ease.Linear: return t;
+                case Ease.Out: return 1f - (1f - t) * (1f - t) * (1f - t);
+                default: return t * t * t * (t * (t * 6f - 15f) + 10f);   // smootherstep: gentle start and stop
             }
-
-            if (FreeCamera)
-            {
-                if (move.sqrMagnitude > 1f) move.Normalize();
-                float speed = MoveSpeed * (fast ? FastMultiplier : 1f);
-                // Up on the stick = up the field (toward the top end zone).
-                position += new Vector3(move.x, move.y, 0f) * speed * Time.unscaledDeltaTime;
-
-                if (jump)
-                {
-                    jumpIndex = (jumpIndex + 1) % JumpSpots.Length;
-                    position.x = JumpSpots[jumpIndex].x;
-                    position.y = JumpSpots[jumpIndex].y;
-                }
-                if (reset)
-                {
-                    jumpIndex = 0;
-                    Vector3 back = play != null ? play.CameraFocus() : Vector3.zero;
-                    position.x = back.x; position.y = back.y;
-                    screen.SetPreset(screen.StartPreset);
-                }
-            }
-            else
-            {
-                if (snap) play.Snap();
-                // Broadcast camera: glide toward the ball (frame-rate independent smoothing).
-                Vector3 focus = play.CameraFocus();
-                float k = 1f - Mathf.Exp(-FollowSharpness * Time.unscaledDeltaTime);
-                position.x = Mathf.Lerp(position.x, focus.x, k);
-                position.y = Mathf.Lerp(position.y, focus.y, k);
-            }
-
-            Apply();
-            UpdateHud();
         }
 
         void Apply()
         {
+            if (screen == null) screen = GetComponent<PixelScreen>();
             // Keep the view over the field (center it when the view is bigger than the field).
             Vector2 half = screen.HalfExtents;
             float texHalfW = FieldSpace.TextureWidth * 0.5f / FieldSpace.PixelsPerUnit;
@@ -149,111 +215,6 @@ namespace ProPixelFootball
             position.x = half.x >= texHalfW ? 0f : Mathf.Clamp(position.x, -texHalfW + half.x, texHalfW - half.x);
             position.y = half.y >= texHalfH ? 0f : Mathf.Clamp(position.y, -texHalfH + half.y, texHalfH - half.y);
             transform.position = FieldSpace.SnapToPixel(position);
-        }
-
-        void DetectDevice()
-        {
-            var kb = Keyboard.current;
-            if (kb != null && kb.anyKey.wasPressedThisFrame) { lastDevice = Device.Keyboard; return; }
-
-            var pad = Gamepad.current;
-            if (pad == null) return;
-            bool used = pad.leftStick.ReadValue().magnitude > 0.5f || pad.dpad.ReadValue().sqrMagnitude > 0.1f ||
-                        pad.buttonSouth.wasPressedThisFrame || pad.buttonNorth.wasPressedThisFrame ||
-                        pad.buttonEast.wasPressedThisFrame || pad.buttonWest.wasPressedThisFrame ||
-                        pad.leftShoulder.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame ||
-                        pad.startButton.wasPressedThisFrame || pad.rightTrigger.ReadValue() > 0.5f;
-            if (!used) return;
-
-            if (pad is DualShockGamepad) lastDevice = Device.PlayStation;
-            else if (pad is SwitchProControllerHID) lastDevice = Device.Switch;
-            else lastDevice = Device.Xbox;
-        }
-
-        // ---- On-screen prompt bar (text for now; pixel button icons come next) ----
-
-        void BuildHud()
-        {
-            var canvasGo = new GameObject("HUD Canvas");
-            canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 10;
-            var scaler = canvasGo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.matchWidthOrHeight = 1f;
-
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            promptText = MakeText(canvasGo.transform, font, TextAnchor.LowerCenter, new Vector2(0.5f, 0f), new Vector2(0, 24), 30);
-            infoText = MakeText(canvasGo.transform, font, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(24, -20), 30);
-            statusText = MakeText(canvasGo.transform, font, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0, -20), 44);
-        }
-
-        static Text MakeText(Transform parent, Font font, TextAnchor anchor, Vector2 anchorPoint, Vector2 offset, int size)
-        {
-            var go = new GameObject("Text");
-            go.transform.SetParent(parent, false);
-            var t = go.AddComponent<Text>();
-            t.font = font;
-            t.fontSize = size;
-            t.alignment = anchor;
-            t.color = Color.white;
-            t.raycastTarget = false;
-            t.horizontalOverflow = HorizontalWrapMode.Overflow;
-            t.verticalOverflow = VerticalWrapMode.Overflow;
-            var shadow = go.AddComponent<Outline>();
-            shadow.effectColor = new Color(0, 0, 0, 0.85f);
-            shadow.effectDistance = new Vector2(2, -2);
-            var r = t.rectTransform;
-            r.anchorMin = r.anchorMax = r.pivot = anchorPoint;
-            r.anchoredPosition = offset;
-            r.sizeDelta = new Vector2(1800, 60);
-            return t;
-        }
-
-        void UpdateHud()
-        {
-            bool free = FreeCamera;
-            bool canSnap = play != null && play.Current != PracticePlay.State.Live;
-            switch (lastDevice)
-            {
-                case Device.PlayStation:
-                    promptText.text = free
-                        ? "Left Stick: Move Camera    Triangle: Jump    L1 / R1: Zoom    Hold R2: Fast" + (play != null ? "    Options: Resume    Circle: Main Menu" : "")
-                        : (canSnap ? "Cross: Snap    " : "") + "Options: Pause / Free Camera    L1 / R1: Zoom";
-                    break;
-                case Device.Xbox:
-                    promptText.text = free
-                        ? "Left Stick: Move Camera    Y: Jump    LB / RB: Zoom    Hold RT: Fast" + (play != null ? "    Menu: Resume    B: Main Menu" : "")
-                        : (canSnap ? "A: Snap    " : "") + "Menu: Pause / Free Camera    LB / RB: Zoom";
-                    break;
-                case Device.Switch:
-                    promptText.text = free
-                        ? "Left Stick: Move Camera    X: Jump    L / R: Zoom    Hold ZR: Fast" + (play != null ? "    +: Resume    A: Main Menu" : "")
-                        : (canSnap ? "B: Snap    " : "") + "+: Pause / Free Camera    L / R: Zoom";
-                    break;
-                default:
-                    promptText.text = free
-                        ? "WASD / Arrows: Move    Tab: Jump    R: Ball    Q / E: Zoom    Shift: Fast" + (play != null ? "    P: Resume    Backspace: Menu" : "")
-                        : (canSnap ? "Space: Snap    " : "") + "P: Pause / Free Camera    Q / E: Zoom";
-                    break;
-            }
-            statusText.text = play == null ? "" : (play.Paused ? "PAUSED - FREE CAMERA" : play.Status);
-            statusText.color = play != null && play.Paused ? new Color(1f, 0.83f, 0.16f) : Color.white;
-
-            Vector2 yards = FieldSpace.ToYards(transform.position);
-            float along = Mathf.Clamp(yards.x, 0, FieldSpace.FieldLength);
-            string spot;
-            if (along < 10f) spot = "Bottom end zone";
-            else if (along > 110f) spot = "Top end zone";
-            else
-            {
-                int line = Mathf.RoundToInt(along - 10f);
-                spot = line == 50 ? "50 yard line" : (line < 50 ? "Own " + line : "Opponent " + (100 - line));
-            }
-            infoText.text = "PRO PIXEL FOOTBALL - Practice Field\nView: " + screen.Current.Name + "   Camera: " + spot +
-                            "\nMode: " + (free ? "Free camera" : "Broadcast (follows the ball)");
         }
     }
 }

@@ -41,20 +41,48 @@ namespace ProPixelFootball
         public Mascot Mascot = new Mascot();
         public List<Player> Roster = new List<Player>();
 
+        public int Wins, Losses, Ties;   // current season record
+
         public string FullName => City + " " + Nickname;
 
-        public int TeamOverall()
+        /// <summary>"3-1", or "3-1-1" when there are ties.</summary>
+        public string Record => Ties > 0 ? Wins + "-" + Losses + "-" + Ties : Wins + "-" + Losses;
+
+        static readonly string[] OffensePositions = { "QB", "RB", "WR", "TE", "OL" };
+        static readonly string[] DefensePositions = { "DL", "LB", "CB", "S" };
+        static readonly string[] SpecialPositions = { "K", "P" };
+
+        /// <summary>Average of the best players at each spot of a typical starting lineup.</summary>
+        public int TeamOverall() => StarterAverage(null);
+        public int OffenseOverall() => StarterAverage(OffensePositions);
+        public int DefenseOverall() => StarterAverage(DefensePositions);
+        public int SpecialOverall() => StarterAverage(SpecialPositions);
+
+        int StarterAverage(string[] positions)
         {
-            if (Roster.Count == 0) return 0;
-            // Average of the best players at each spot of a typical starting lineup.
+            if (Roster == null || Roster.Count == 0) return 0;
             int sum = 0, n = 0;
             foreach (var slot in Positions.StarterSlots)
             {
+                if (positions != null && Array.IndexOf(positions, slot.Key) < 0) continue;
                 var list = Roster.FindAll(p => p.Position == slot.Key);
                 list.Sort((a, b) => b.Overall.CompareTo(a.Overall));
                 for (int i = 0; i < slot.Value && i < list.Count; i++) { sum += list[i].Overall; n++; }
             }
             return n == 0 ? 0 : sum / n;
+        }
+
+        /// <summary>The highest rated player on the roster (or at one position).</summary>
+        public Player BestPlayer(string position = null)
+        {
+            Player best = null;
+            if (Roster == null) return null;
+            foreach (var p in Roster)
+            {
+                if (position != null && p.Position != position) continue;
+                if (best == null || p.Overall > best.Overall) best = p;
+            }
+            return best;
         }
     }
 
@@ -75,6 +103,8 @@ namespace ProPixelFootball
         public int AppearanceSeed;   // drives the randomized look (hair, build, etc.)
 
         public string FullName => FirstName + " " + LastName;
+        /// <summary>"D. HUDSON" style name for tables and name tags.</summary>
+        public string ShortName => (string.IsNullOrEmpty(FirstName) ? "" : FirstName.Substring(0, 1) + ". ") + LastName;
         public string Height => (HeightInches / 12) + "'" + (HeightInches % 12) + "\"";
     }
 

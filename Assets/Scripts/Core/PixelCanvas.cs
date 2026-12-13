@@ -98,6 +98,55 @@ namespace ProPixelFootball
                 }
         }
 
+        /// <summary>Alpha-blends one pixel onto the canvas (works on transparent canvases too).</summary>
+        public void Blend(int x, int y, Color32 c)
+        {
+            if (x < 0 || y < 0 || x >= Width || y >= Height || c.a == 0) return;
+            int i = y * Width + x;
+            if (c.a == 255) { Pixels[i] = c; return; }
+            Color32 d = Pixels[i];
+            if (d.a == 0) { Pixels[i] = c; return; }
+            int sa = c.a, da = d.a * (255 - sa) / 255, oa = sa + da;
+            Pixels[i] = new Color32(
+                (byte)((c.r * sa + d.r * da) / oa), (byte)((c.g * sa + d.g * da) / oa),
+                (byte)((c.b * sa + d.b * da) / oa), (byte)oa);
+        }
+
+        public void BlendRect(int x, int y, int w, int h, Color32 c)
+        {
+            if (c.a == 0) return;
+            for (int yy = y; yy < y + h; yy++)
+                for (int xx = x; xx < x + w; xx++)
+                    Blend(xx, yy, c);
+        }
+
+        /// <summary>
+        /// Alpha-blended copy of another canvas. (x, y) = where its bottom-left corner goes.
+        /// scale = whole-number enlargement, flipX = mirror, alpha = overall see-through (255 = solid).
+        /// </summary>
+        public void Blit(PixelCanvas src, int x, int y, int scale = 1, bool flipX = false, byte alpha = 255)
+        {
+            if (src == null || alpha == 0 || scale < 1) return;
+            for (int sy = 0; sy < src.Height; sy++)
+                for (int sx = 0; sx < src.Width; sx++)
+                {
+                    Color32 c = src.Pixels[sy * src.Width + (flipX ? src.Width - 1 - sx : sx)];
+                    if (c.a == 0) continue;
+                    if (alpha != 255) c.a = (byte)(c.a * alpha / 255);
+                    if (scale == 1) Blend(x + sx, y + sy, c);
+                    else BlendRect(x + sx * scale, y + sy * scale, scale, scale, c);
+                }
+        }
+
+        /// <summary>Runtime Unity sprite: crisp pixels, 10 pixels per yard. pivot01 = (0..1, 0..1) from the bottom-left. Unity only.</summary>
+        public Sprite ToSprite(Vector2 pivot01, string name = "PixelSprite")
+        {
+            var tex = ToTexture(name);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, Width, Height), pivot01, FieldSpace.PixelsPerUnit, 0, SpriteMeshType.FullRect);
+            sprite.name = name;
+            return sprite;
+        }
+
         public Texture2D ToTexture(string name)
         {
             var tex = new Texture2D(Width, Height, TextureFormat.RGBA32, false)

@@ -15,15 +15,23 @@ namespace ProPixelFootball
     {
         public const float RepeatDelay = 0.3f, RepeatRate = 0.06f;
 
-        public bool Up, Down, Left, Right, Confirm, Back, Action, Action2, PagePrev, PageNext;
+        public bool Up, Down, Left, Right, Confirm, Back, Action, Action2, PagePrev, PageNext, Start;
+        /// <summary>True on the frame any button or key is pressed.</summary>
+        public bool Any;
         public InputDevice Device { get; private set; } = InputDevice.Keyboard;
+
+        /// <summary>Forces which button icons are shown (used for previews and tests).</summary>
+        public void SetDevice(InputDevice device) { Device = device; }
+
+        /// <summary>Clears every press (a screen can call this after handling a button so nothing else reacts to it).</summary>
+        public void Consume() { Up = Down = Left = Right = Confirm = Back = Action = Action2 = PagePrev = PageNext = Start = Any = false; }
 
         Vector2Int heldDir;
         float heldTime, nextRepeat;
 
         public void Poll()
         {
-            Up = Down = Left = Right = Confirm = Back = Action = Action2 = PagePrev = PageNext = false;
+            Up = Down = Left = Right = Confirm = Back = Action = Action2 = PagePrev = PageNext = Start = Any = false;
             var kb = Keyboard.current;
             var pad = Gamepad.current;
             Vector2Int dir = Vector2Int.zero;
@@ -40,7 +48,8 @@ namespace ProPixelFootball
                 Action2 |= kb.tKey.wasPressedThisFrame;
                 PagePrev |= kb.qKey.wasPressedThisFrame;
                 PageNext |= kb.eKey.wasPressedThisFrame;
-                if (kb.anyKey.wasPressedThisFrame) Device = InputDevice.Keyboard;
+                Start |= kb.pKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame;
+                if (kb.anyKey.wasPressedThisFrame) { Device = InputDevice.Keyboard; Any = true; }
             }
 
             if (pad != null)
@@ -58,6 +67,8 @@ namespace ProPixelFootball
                 if (pad.buttonNorth.wasPressedThisFrame) { Action2 = true; padUsed = true; }
                 if (pad.leftShoulder.wasPressedThisFrame) { PagePrev = true; padUsed = true; }
                 if (pad.rightShoulder.wasPressedThisFrame) { PageNext = true; padUsed = true; }
+                if (pad.startButton.wasPressedThisFrame) { Start = true; padUsed = true; }
+                if (Confirm || Back || Action || Action2 || PagePrev || PageNext || Start) Any = true;
                 if (padUsed) Device = pad is DualShockGamepad ? InputDevice.PlayStation : pad is SwitchProControllerHID ? InputDevice.Switch : InputDevice.Xbox;
             }
 
@@ -90,13 +101,13 @@ namespace ProPixelFootball
             switch (Device)
             {
                 case InputDevice.PlayStation:
-                    return action switch { "Confirm" => "Cross", "Back" => "Circle", "Action" => "Square", "Action2" => "Triangle", "Pages" => "L1 / R1", _ => action };
+                    return action switch { "Confirm" => "Cross", "Back" => "Circle", "Action" => "Square", "Action2" => "Triangle", "Pages" => "L1 / R1", "PagePrev" => "L1", "PageNext" => "R1", "Start" => "Options", _ => action };
                 case InputDevice.Xbox:
-                    return action switch { "Confirm" => "A", "Back" => "B", "Action" => "X", "Action2" => "Y", "Pages" => "LB / RB", _ => action };
+                    return action switch { "Confirm" => "A", "Back" => "B", "Action" => "X", "Action2" => "Y", "Pages" => "LB / RB", "PagePrev" => "LB", "PageNext" => "RB", "Start" => "Menu", _ => action };
                 case InputDevice.Switch:
-                    return action switch { "Confirm" => "B", "Back" => "A", "Action" => "Y", "Action2" => "X", "Pages" => "L / R", _ => action };
+                    return action switch { "Confirm" => "B", "Back" => "A", "Action" => "Y", "Action2" => "X", "Pages" => "L / R", "PagePrev" => "L", "PageNext" => "R", "Start" => "+", _ => action };
                 default:
-                    return action switch { "Confirm" => "Enter", "Back" => "Esc", "Action" => "R", "Action2" => "T", "Pages" => "Q / E", _ => action };
+                    return action switch { "Confirm" => "Enter", "Back" => "Esc", "Action" => "R", "Action2" => "T", "Pages" => "Q / E", "PagePrev" => "Q", "PageNext" => "E", "Start" => "P", _ => action };
             }
         }
     }

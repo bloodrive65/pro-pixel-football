@@ -1,0 +1,143 @@
+{
+  "status": "Proposal, needs review.",
+  "blender": "5.3.0",
+  "frames": [
+    {
+      "facing": "N",
+      "pivot": [
+        48.0,
+        82.715
+      ],
+      "solid": 2458,
+      "mesh_contacts": 99,
+      "visible": {
+        "ball": 58,
+        "handR": 3
+      },
+      "adjacent_pairs": 4,
+      "removed": 0,
+      "bleed": false,
+      "connected": true
+    },
+    {
+      "facing": "NE",
+      "pivot": [
+        48.0,
+        82.715
+      ],
+      "solid": 2252,
+      "mesh_contacts": 99,
+      "visible": {
+        "ball": 55,
+        "handR": 19
+      },
+      "adjacent_pairs": 7,
+      "removed": 0,
+      "bleed": false,
+      "connected": true
+    },
+    {
+      "facing": "E",
+      "pivot": [
+        48.0,
+        82.715
+      ],
+      "solid": 1780,
+      "mesh_contacts": 99,
+      "visible": {
+        "ball": 76,
+        "handR": 42
+      },
+      "adjacent_pairs": 22,
+      "removed": 0,
+      "bleed": false,
+      "connected": true
+    },
+    {
+      "facing": "SE",
+      "pivot": [
+        48.0,
+        82.715
+      ],
+      "solid": 2308,
+      "mesh_contacts": 99,
+      "visible": {
+        "ball": 87,
+        "handR": 51
+      },
+      "adjacent_pairs": 31,
+      "removed": 0,
+      "bleed": false,
+      "connected": true
+    },
+    {
+      "facing": "S",
+      "pivot": [
+        48.0,
+        82.715
+      ],
+      "solid": 2595,
+      "mesh_contacts": 99,
+      "visible": {
+        "ball": 104,
+        "handR": 46
+      },
+      "adjacent_pairs": 27,
+      "removed": 0,
+      "bleed": false,
+      "connected": true
+    },
+    {
+      "facing": "SW",
+      "pivot": [
+        48.0,
+        82.715
+      ],
+      "solid": 2348,
+      "mesh_contacts": 99,
+      "visible": {
+        "ball": 117,
+        "handR": 23
+      },
+      "adjacent_pairs": 27,
+      "removed": 0,
+      "bleed": false,
+      "connected": true
+    },
+    {
+      "facing": "W",
+      "pivot": [
+        48.0,
+        82.715
+      ],
+      "solid": 1743,
+      "mesh_contacts": 99,
+      "visible": {
+        "ball": 104,
+        "handR": 5
+      },
+      "adjacent_pairs": 12,
+      "removed": 0,
+      "bleed": false,
+      "connected": true
+    },
+    {
+      "facing": "NW",
+      "pivot": [
+        48.0,
+        82.715
+      ],
+      "solid": 2220,
+      "mesh_contacts": 99,
+      "visible": {
+        "ball": 0,
+        "handR": 0
+      },
+      "adjacent_pairs": 0,
+      "removed": 0,
+      "bleed": false,
+      "connected": true
+    }
+  ],
+  "atlas_roundtrip": true
+}

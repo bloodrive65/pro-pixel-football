@@ -85,6 +85,7 @@ tmpinst-dir.stamp
 crashlytics-build.properties
 
 # Blender generated backup files
+/Art/LocalBakes/
 /[Aa]ssets/**/*.blend1
 /[Aa]ssets/**/*.blend1.meta
 

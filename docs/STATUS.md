@@ -1,5 +1,7 @@
 # Project status
 
+**Proposal, needs review.** 2026-12-13: [Blender Gate 1](../Art/Proposals/Gate01/README.md), static right-hand carry, No. 24. Separate offline study, not a replacement for approved art or Unity rendering. Await approval before Gate 2 (six running frames), then separate approval before Gate 3 (camera operator on this rig). Mascots, fans and the down marker remain hand-drawn.
+
 **Character Studio follow-up (2026-12-13):** Windows screenshots confirmed the window opens. Field eyes now use portrait colors instead of helmet trim. Carry ball supports left/right tucks, left/right single-hand holds, both hands and a stable Auto choice. Review #24, Look ID 1386492225, skin 2, heavy build in Miami and Memphis. Pass-dependent catches and transfers are not implemented.
 
 **Needs review: [Character Studio](Character-Studio.md)** (2026-12-13). Open from the Pro Pixel Football menu in Unity, outside Play mode. Player previews, material inspection, references and exports are ready for Windows editor review. Offline No. 28 test: 544 nonempty cells; Celebrate frames 2 and 4 touch the boundary in all directions. Gameplay work is paused. No new non-player animations or independent clothing underlayers yet.

@@ -120,11 +120,11 @@ namespace ProPixelFootball
                 }
             }
             int shoulder=19+build*2;
-            int bx=side ? (far ? 15 : loose ? 19 : both ? 13 : 7) :
-                both ? 0 : loose ? shoulder+11 : shoulder-3;
-            int by=loose ? 54 : both ? 46 : 48;
-            int elbow=side ? -9 : shoulder+3;
-            int ey=both ? 54 : loose ? 54 : 55;
+            int bx=side ? (far ? 15 : loose ? 12 : both ? 13 : 7) :
+                both ? 0 : loose ? shoulder : shoulder-3;
+            int by=loose ? 57 : both ? 46 : 48;
+            int elbow=side ? -9 : loose ? shoulder+5 : shoulder+3;
+            int ey=both ? 54 : loose ? 51 : 55;
             int count=both && !side ? 2 : 1;
             for(int i=0;i<count;i++)
             {
@@ -177,9 +177,9 @@ namespace ProPixelFootball
             for(int i=0;i<count;i++)
             {
                 int s=i==0 ? 1 : -1;
-                int hx=side ? bx+3 : both ? s*5 : loose ? bx-4 : bx-5;
-                int hy=by+(both ? 2 : loose ? 4 : 3);
-                int wrist=side ? hx-5 : hx+(loose ? -4 : s*4);
+                int hx=side ? bx+4 : both ? s*5 : loose ? bx+4 : bx-5;
+                int hy=by+(both ? 2 : loose ? 1 : 3);
+                int wrist=side ? hx-5 : hx+(loose ? 2 : s*4);
                 if(rear && !loose)
                 {
                     Segment(s*elbow,ey,s*(shoulder-2),ey+1,3,2);
@@ -190,7 +190,7 @@ namespace ProPixelFootball
                 Segment(s*elbow,ey-1,wrist,hy+1,2,1);
                 Segment(s*elbow,ey-2,wrist,hy,1,3);
                 Segment(wrist,hy+1,hx,hy,2,Glove);
-                int tape=wrist+(side || loose ? -2 : 2*s);
+                int tape=wrist+(side ? -2 : loose ? 1 : 2*s);
                 Box(tape-1,hy,tape,hy+3,Ivory);
                 Box(hx-2,hy-3,hx+2,hy+1,Glove);
                 Box(hx-1,hy-3,hx+1,hy-3,GripLight);

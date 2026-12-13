@@ -307,6 +307,13 @@ namespace ProPixelFootball
         };
         public const int PortraitW = 56, PortraitH = 72;
 
+        public static readonly Color32 EyeWhite = new Color32(248,237,206,255);
+        public static readonly Color32 EyeInk = new Color32(36,28,44,255);
+        public static Color32 HairColor(int id) => ((id & int.MaxValue)%5) switch {
+            0=>new Color32(54,34,56,255), 1=>new Color32(43,32,36,255),
+            2=>new Color32(94,53,38,255), 3=>new Color32(145,83,44,255),
+            _=>new Color32(38,32,44,255)};
+
         public static PixelCanvas Portrait(Team t, bool home, int jerseyNumber, int skinTone, bool headshot=false, int? seed=null)
         {
             int id = (seed ?? t?.Roster?.Find(p => p.Number==jerseyNumber)?.AppearanceSeed ?? jerseyNumber) & 0x7fffffff;
@@ -315,16 +322,13 @@ namespace ProPixelFootball
             c = new PixelCanvas(headshot ? 66 : PortraitW,PortraitH,Clear);
             var u=Uniforms.For(t,home);
             var skin=Uniforms.Skin(skinTone);
-            var hair=(id%5) switch {
-                0=>new Color32(54,34,56,255), 1=>new Color32(43,32,36,255),
-                2=>new Color32(94,53,38,255), 3=>new Color32(145,83,44,255),
-                _=>new Color32(38,32,44,255)};
+            var hair=HairColor(id);
             var colors=new Color32[128];
             colors['c']=hair; colors['d']=Uniforms.Lighten(hair,.14f);
-            colors['e']=u.Jersey; colors['f']=new Color32(248,237,206,255);
+            colors['e']=u.Jersey; colors['f']=EyeWhite;
             colors['g']=u.JerseyTrim; colors['h']=Uniforms.Lighten(u.Jersey,.13f);
             colors['i']=Uniforms.Darken(u.Jersey,.19f); colors['j']=skin;
-            colors['k']=new Color32(36,28,44,255); colors['l']=Uniforms.Darken(skin,.23f);
+            colors['k']=EyeInk; colors['l']=Uniforms.Darken(skin,.23f);
             colors['o']=new Color32(224,133,112,255); colors['p']=u.Jersey;
             colors['q']=Uniforms.Lighten(skin,.15f); colors['r']=u.Pants;
             colors['s']=Uniforms.Darken(u.Pants,.18f); colors['t']=Uniforms.Lighten(u.Pants,.12f);

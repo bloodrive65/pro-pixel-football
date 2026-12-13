@@ -17,6 +17,7 @@ namespace ProPixelFootball.EditorTools
             public string format = "PPF-Studio-1", team = "MIA";
             public int number = 28, skin = 3, build, seed = 13;
             public bool home = true;
+            public PlayerSprites.Grip grip;
 
             public TeamColors Kit(Team t)
             {
@@ -31,7 +32,8 @@ namespace ProPixelFootball.EditorTools
                 TeamArt.Portrait(t,home,number,skin,true,seed);
 
             public bool Valid => format == "PPF-Studio-1" && number >= 0 && number <= 99 &&
-                skin >= 0 && skin < 6 && build >= -1 && build <= 1 && seed >= 0;
+                skin >= 0 && skin < 6 && build >= -1 && build <= 1 && seed >= 0 &&
+                Enum.IsDefined(typeof(PlayerSprites.Grip),grip);
         }
 
         internal static readonly PlayerPose[] Poses = (PlayerPose[])Enum.GetValues(typeof(PlayerPose));
@@ -130,7 +132,7 @@ namespace ProPixelFootball.EditorTools
             if (!images.TryGetValue(key,out var tex) || tex == null)
             {
                 var c = direction < 0 ? look.Portrait(Team) :
-                    PlayerSprites.RenderFrame(look.Kit(Team),pose,(PlayerFacing)direction,index,look.number,ball,hidden);
+                    PlayerSprites.RenderFrame(look.Kit(Team),pose,(PlayerFacing)direction,index,look.number,ball,hidden,look.grip);
                 tex = c.ToTexture("Studio preview");
                 tex.hideFlags = HideFlags.HideAndDontSave;
                 images[key] = tex;
@@ -221,6 +223,11 @@ namespace ProPixelFootball.EditorTools
                 }
             }
             ball = EditorGUILayout.Toggle("Carry ball",ball);
+            if (ball)
+            {
+                look.grip = (PlayerSprites.Grip)EditorGUILayout.EnumPopup("Grip",look.grip);
+                EditorGUILayout.HelpBox("Left and right are the player's. Auto picks a stable tuck by Look ID.",MessageType.None);
+            }
             hidden = (Hidden)EditorGUILayout.EnumFlagsField("Hide pixels",hidden);
             if (EditorGUI.EndChangeCheck()) ClearImages();
             if (hidden != 0) EditorGUILayout.HelpBox("Hidden materials leave gaps. Filters affect field PNGs, not portraits.",MessageType.Warning);
@@ -403,7 +410,7 @@ namespace ProPixelFootball.EditorTools
             if (string.IsNullOrEmpty(path)) return;
             try
             {
-                Png(head ? look.Portrait(Team) : PlayerSprites.RenderFrame(look.Kit(Team),pose,facing,frame,look.number,ball,hidden),path);
+                Png(head ? look.Portrait(Team) : PlayerSprites.RenderFrame(look.Kit(Team),pose,facing,frame,look.number,ball,hidden,look.grip),path);
                 status="Saved "+path;
             }
             catch(Exception ex) { status=ex.Message; }
@@ -415,7 +422,8 @@ namespace ProPixelFootball.EditorTools
             int rows=0;
             foreach(var p in list) rows+=PlayerArt.FrameCount(p);
             var sheet=new PixelCanvas(768,rows*96,default);
-            var csv=new StringBuilder("pose,frame,facing,x,y,width,height,ball,empty,edge\n");
+            var csv=new StringBuilder("pose,frame,facing,x,y,width,height,ball,empty,edge,grip\n");
+            string grip=carry ? PlayerSprites.ResolveGrip(model.grip,model.seed,model.number).ToString() : "None";
             var colors=model.Kit(team);
             int row=0;
             empty=edge=0;
@@ -423,7 +431,7 @@ namespace ProPixelFootball.EditorTools
             for(int f=0;f<PlayerArt.FrameCount(p);f++,row++)
             for(int dir=0;dir<8;dir++)
             {
-                var c=PlayerSprites.RenderFrame(colors,p,(PlayerFacing)dir,f,model.number,carry,filter);
+                var c=PlayerSprites.RenderFrame(colors,p,(PlayerFacing)dir,f,model.number,carry,filter,model.grip);
                 bool blank=true, touches=false;
                 for(int y=0;y<96;y++)
                 {
@@ -437,7 +445,7 @@ namespace ProPixelFootball.EditorTools
                 }
                 if(blank) empty++;
                 if(touches) edge++;
-                csv.AppendLine($"{p},{f},{(PlayerFacing)dir},{dir*96},{row*96},96,96,{carry},{blank},{touches}");
+                csv.AppendLine($"{p},{f},{(PlayerFacing)dir},{dir*96},{row*96},96,96,{carry},{blank},{touches},{grip}");
             }
             map=csv.ToString();
             return sheet;

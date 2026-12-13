@@ -19,4 +19,6 @@ The full sheet is 768 by 6528 pixels. Each row is one animation frame, with 96 b
 
 ## Current limits
 
-The field renderer uses four source views with diagonal adjustments. **Carry ball** adds a real overlay. **Hide pixels** isolates existing palette materials for inspection. Some details share colors or are baked into the artwork. Hiding a helmet does not draw a new head beneath it. Clear filters before normal export. Independent equipment, true diagonal drawings and animation sets for other roles remain future work.
+The field renderer uses four source views with diagonal adjustments. Enable **Carry ball** and select **Grip** for a left or right tuck, a one-handed hold on either side, or both hands. Left and right are the player's, not the viewer's. Auto selects a consistent tuck from Look ID (number when ID is zero). The grip is saved in the appearance preset and recorded in frames.csv when carrying. This previews possession poses, not a moving catch or hand transfer.
+
+**Hide pixels** isolates existing palette materials for inspection. Some details share colors or are baked into the artwork. Hiding a helmet does not draw a new head beneath it. Clear filters before normal export. Independent equipment, true diagonal drawings and animation sets for other roles remain future work.

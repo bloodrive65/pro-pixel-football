@@ -120,11 +120,11 @@ namespace ProPixelFootball
                 }
             }
             int shoulder=19+build*2;
-            int bx=side ? (far ? 15 : loose ? 12 : both ? 13 : 7) :
+            int bx=side ? (far ? 15 : loose ? 8 : both ? 13 : 7) :
                 both ? 0 : loose ? shoulder : shoulder-3;
-            int by=loose ? 57 : both ? 46 : 48;
-            int elbow=side ? -9 : loose ? shoulder+5 : shoulder+3;
-            int ey=both ? 54 : loose ? 51 : 55;
+            int by=loose ? (side ? 56 : 57) : both ? 46 : 48;
+            int elbow=side ? (loose ? -4 : -9) : loose ? shoulder+4 : shoulder+3;
+            int ey=both ? 54 : loose ? (side ? 52 : 49) : 55;
             int count=both && !side ? 2 : 1;
             for(int i=0;i<count;i++)
             {
@@ -186,12 +186,26 @@ namespace ProPixelFootball
                     Segment(s*elbow,ey-1,s*(shoulder-2),ey,2,1);
                     continue;
                 }
-                Segment(s*elbow,ey,wrist,hy+2,3,2);
-                Segment(s*elbow,ey-1,wrist,hy+1,2,1);
-                Segment(s*elbow,ey-2,wrist,hy,1,3);
-                Segment(wrist,hy+1,hx,hy,2,Glove);
+                if(loose && !side)
+                {
+                    // Forearm comes down the outside; the glove cups the outer edge of the ball.
+                    int gx=bx+5;
+                    Segment(s*elbow,ey,gx+1,hy-4,3,2);
+                    Segment(s*elbow,ey-1,gx+1,hy-5,2,1);
+                    Segment(s*elbow-1,ey,gx-1,hy-5,1,3);
+                    Box(gx-1,hy-5,gx+2,hy-4,Ivory);
+                    Box(gx-1,hy-3,gx+2,hy+3,Glove);
+                    Box(gx-3,hy-2,gx-2,hy+2,Glove);
+                    Box(gx,hy-2,gx+1,hy-2,GripLight);
+                    continue;
+                }
+                int up=side && loose ? 3 : 0;   // keep the forearm behind the glove
+                Segment(s*elbow,ey,wrist,hy+2-up,3-up/3,2);
+                Segment(s*elbow,ey-1,wrist,hy+1-up,2,1);
+                Segment(s*elbow,ey-2,wrist,hy-up,1,3);
+                Segment(wrist,hy+1-up,hx,hy,2,Glove);
                 int tape=wrist+(side ? -2 : loose ? 1 : 2*s);
-                Box(tape-1,hy,tape,hy+3,Ivory);
+                Box(tape-1,hy-up,tape,hy+3-up*2,Ivory);
                 Box(hx-2,hy-3,hx+2,hy+1,Glove);
                 Box(hx-1,hy-3,hx+1,hy-3,GripLight);
                 Box(hx-1,hy-1,hx+1,hy-1,GripLight);

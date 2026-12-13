@@ -4,6 +4,8 @@ Read this file first, then `docs/STATUS.md`, `docs/DESIGN.md` (especially **Refe
 
 ## The project
 
+Work directly on `main` for routine development. The owner edits and playtests in the existing `football-sim` Unity project and syncs through GitHub Desktop. Check for local and remote changes first. Preserve the owner's edits. Do not create parallel project folders or switch branches unless requested. Standalone Windows builds are optional playtests.
+
 - **Game:** a fun, semi-serious American football sim in the spirit of College Bowl and Legend Bowl. Official title: **Pro Pixel Football**. Pro league only (32 teams, ~53-man rosters), Windows, full controller support.
 - **Engine:** Unity 6 (6000.x), Universal Render Pipeline (URP).
 - **Character art:** Before drawing or reviewing any character, open the [approved No. 28 guide and artwork](Art/Character-Standard/README.md). This overrides earlier character drafts and external style references. Match the matte colors, grouped shading and outline-free silhouette across every role and screen. Original 2D sprites, 3/4 field camera.

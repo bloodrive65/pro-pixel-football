@@ -1,6 +1,14 @@
 # Pro Pixel Football: Game Day development slice
 
-Use a clean Windows checkout with Git LFS assets present and Unity 6000.6.12f1 installed. Double-click **Build and Play.cmd** in this development copy. The first build regenerates MainMenu and PracticeField via the two editor builders and writes Builds/GameDay/Pro Pixel Football.exe. Later launches reuse that executable. Run `"Build and Play.cmd" rebuild` after source updates. Do not rebuild over unsaved scene edits. See Logs/WindowsDev.log for build errors.
+## Working in Unity
+
+Stay on `main` in GitHub Desktop. Fetch and pull updates with Unity closed. Open the existing `football-sim` project in Unity Hub using Unity 6000.6.12f1. For the first Game Day import, wait for compilation and choose **Pro Pixel Football > Build Everything**. This regenerates MainMenu and PracticeField and opens MainMenu. It replaces scene contents, so commit or back up any custom scene work first. Press **Play** and choose **Exhibition**.
+
+For regular editing, open Assets/Scenes/MainMenu.unity and press Play. There is no need to regenerate scenes every session. Save your changes in Unity, then review, commit and push them in GitHub Desktop. Include the corresponding .meta files.
+
+## Optional standalone Windows playtest
+
+Close Unity first. **Build and Play.cmd** creates Builds/GameDay/Pro Pixel Football.exe on first launch and reuses it thereafter. Running `"Build and Play.cmd" rebuild` regenerates both scenes and rebuilds the executable. Protect custom scene edits first. See Logs/WindowsDev.log for build errors.
 
 ## Playtest
 

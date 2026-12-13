@@ -57,7 +57,7 @@ docs/REVIEW.md section 2. Findings only, with file:line. Do not edit anything.
 - [ ] 120 × 53⅓ yards at 10 px/yard is 1200 × 533⅓ px. Check the truncation does not drift the yard lines or the end zone by a pixel at the far end.
 - [ ] Yard numbers run 10 → 50 → 10 in both directions, upright and readable at the default 480 × 270 camera.
 - [ ] Hash mark width: this is a pro league, so pick the pro width and write it down in `docs/DESIGN.md`. Right now nothing says which.
-- [ ] Palette swap reads correctly at 24–32 px tall: a bright trim colour must not eat the outline, and two teams must stay distinguishable at gameplay zoom.
+- [ ] Compare both teams against the [art guide](../Art/README.md) at gameplay zoom. Keep numbers and builds legible without dark silhouette outlines.
 - [ ] Every generated texture is `filterMode = Point`, no mipmaps, no compression. Anything else blurs on a 1440p display.
 
 ---

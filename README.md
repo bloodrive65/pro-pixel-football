@@ -2,6 +2,7 @@
 
 A fun, semi-serious American football sim made in Unity 6 and Blender by Bloody Dragon (bloodrive65).
 
+- **[Art direction and reference gallery](Art/README.md)**: characters, menus, field, sprite sheets and screenshot reviews.
 - **Current status:** [docs/STATUS.md](docs/STATUS.md)
 - **Design:** [docs/DESIGN.md](docs/DESIGN.md)
 - **Open decisions, tools and asset sources:** [docs/GAME_PLAN.md](docs/GAME_PLAN.md)

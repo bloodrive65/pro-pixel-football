@@ -21,6 +21,16 @@ The balanced No. 28 is the approved visual reference for every character. If an 
 - **Coaches, officials, medics, camera crews and other staff:** Distinguish roles through posture, clothing and props using the same shapes and restrained shading.
 - **Crowd and mascots:** Simplify distant fans into readable clusters. Give mascots distinct original shapes. Keep both matte and outline-free.
 
+## Identity across roles
+
+![Lineup showing different builds and sideline roles](Pro-Pixel-Football-Lineup.png)
+
+Use this study for variety. In the [earlier build study](../Review/Player-builds.png), the owner's instructions override the printed labels: **middle for heavy, right for lean**. Keep even the lean build broad and athletic. Include average builds between them. Use No. 28 for final faces, shading and edges.
+
+For a named player, compare the unhelmeted roster headshot, editor, uniformed lineup, back view, running pose and post-play portrait. Retain skin tone, visible hair, facial hair, proportions, gear and number. Do not substitute a generic teammate. For staff, fans and mascots, translate the same shapes and shading into their own clothes and posture.
+
+[Art index](../README.md) · [On-field moments](../Field.md) · [Current renderer sheets](../Sprites/README.md)
+
 ## Review before rollout
 
 Compare new work beside No. 28 at native size and 4×, then in its intended scene. Check it on both turfs and dark menu backgrounds. If a figure disappears, adjust local value or silhouette rather than adding a border. These are reference images, not a finished animation set.

@@ -1,5 +1,7 @@
 # Game plan: decisions, systems, tools and assets
 
+**Scope is open.** The owner has not finished describing gameplay. [Art references](../Art/README.md) record visual decisions, not a complete feature list or approval to implement every depicted interaction.
+
 A checklist of what needs deciding. Answer in any order; when a question is decided, move it to **Decided** with the date.
 AI agents: don't build a system whose questions are still open. Ask the owner first.
 
@@ -125,7 +127,7 @@ The owner found the reference games' menus sluggish: delayed controller input, n
 - **Mascots:** a set of original mascot templates (animals and characters) recolored per team; one assigned per team, re-randomizable.
 - **Crowd:** tiny 8–12 px fan sprites built from the same layers, tiled across the stands with random colors and simple cheer animations.
 - **Field, stadium, UI:** drawn and generated in-house; Kenney CC0 packs for placeholder UI.
-- **Button prompts:** eggboycolor (CC BY 4.0) + Kenney Input Prompts Pixel 16× (CC0).
+- **Button prompts:** [EggBoyColor](../Art/Menus/README.md) is the selected controller reference and resource. Match keyboard prompts to its pixel grid.
 - **Sound effects:** made in ChipTone/jsfxr (we own them); crowd ambience from Freesound CC0 only.
 - **Music:** original chiptune/rock made in BeepBox or FamiStudio.
-- **Fonts:** a pixel font under CC0 or SIL Open Font License.
+- **Fonts:** [BoldPixels](../Art/Menus/README.md) is the selected text reference and resource. Keep its attribution and license with the adaptations.

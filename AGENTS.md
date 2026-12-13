@@ -2,6 +2,10 @@
 
 Read this file first, then `docs/STATUS.md`, `docs/DESIGN.md` (especially **Reference games**) and `docs/GAME_PLAN.md` (open decisions), before changing anything.
 
+## Persistent art direction
+
+Before changing or reviewing visuals, open [Art](Art/README.md), the relevant target images and [owner screenshot notes](Art/Review/README.md). “Keep this” means preserve a reference with its source, approved scope and exceptions in Art. Do not assume future agents have chat history. Never treat a complaint screenshot, renderer export or concept as a new approval. Update references and status in the same commit. Gameplay scope is open and separate from visual approval.
+
 ## The project
 
 Work directly on `main` for routine development. The owner edits and playtests in the existing `football-sim` Unity project and syncs through GitHub Desktop. Check for local and remote changes first. Preserve the owner's edits. Do not create parallel project folders or switch branches unless requested. Standalone Windows builds are optional playtests.

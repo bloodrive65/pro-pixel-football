@@ -50,7 +50,7 @@ namespace ProPixelFootball
             UniformKey(c) + "|" + (int)pose + "|" + (int)facing + "|" + frame + "|" + number + (ball ? "|b" : "");
 
         public static string UniformKey(TeamColors c) =>
-            Hex(c.Helmet) + Hex(c.HelmetStripe) + Hex(c.Jersey) + Hex(c.JerseyTrim) + Hex(c.Pants) + Hex(c.Socks) + Hex(c.Skin);
+            Hex(c.Helmet) + Hex(c.HelmetStripe) + Hex(c.Jersey) + Hex(c.JerseyTrim) + Hex(c.Pants) + Hex(c.Socks) + Hex(c.Skin) + ":" + c.Build + ":" + c.Appearance;
 
         static string Hex(Color32 c) => c.r.ToString("x2") + c.g.ToString("x2") + c.b.ToString("x2");
 

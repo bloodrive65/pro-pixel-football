@@ -37,8 +37,7 @@ namespace ProPixelFootball
             int fw = FieldSpace.FieldPixelsAcross, fl = FieldSpace.FieldPixelsAlong;
             var c = new PixelCanvas(FieldSpace.TextureWidth, FieldSpace.TextureHeight, s.Surround);
 
-            // Grass: mowing stripes that run the length of the field (like Legend Bowl) plus speckle.
-            int stripeW = fw / 6;
+            // Mowing bands across the field every five yards.
             for (int y = 0; y < c.Height; y++)
                 for (int x = 0; x < c.Width; x++)
                 {
@@ -49,7 +48,7 @@ namespace ProPixelFootball
                     if (!inField) col = s.Surround;
                     else if (fy < 10 * P) { col = s.BottomEndZone; grass = false; }
                     else if (fy >= 110 * P) { col = s.TopEndZone; grass = false; }
-                    else col = Mathf.Min(fx / stripeW, 5) % 2 == 0 ? s.GrassLight : s.GrassDark;
+                    else col = (fy / (5 * P)) % 2 == 0 ? s.GrassLight : s.GrassDark;
                     c.Set(x, y, Speckle(col, x, y, grass));
                 }
 
@@ -86,8 +85,7 @@ namespace ProPixelFootball
             HLineMirrored(c, my, fl, mx + fw / 2 - P / 2, my + 12 * P, P, 1, s.Lines);
 
             // Yard numbers: 10 ... 50 ... 10 on both sides, digits stacked upright with the
-            // yard line running between them (Legend Bowl / College Bowl style). Left side reads
-            // normally, right side is upside down. Arrows point toward the nearer goal line.
+            // yard line between them. Both sidelines face the same end zone.
             const int scale = 2;
             int digitW = PixelFont.GlyphW * scale;   // 10 px
             int digitH = PixelFont.GlyphH * scale;   // 14 px
@@ -100,10 +98,12 @@ namespace ProPixelFootball
                 string t = label.ToString();
                 int row = my + yd * P;
                 int topY = row + gap + 1, bottomY = row - gap - digitH;
-                c.Text(t.Substring(0, 1), leftCenter - digitW / 2, topY, scale, s.Lines);
-                c.Text(t.Substring(1, 1), leftCenter - digitW / 2, bottomY, scale, s.Lines);
-                c.Text(t.Substring(1, 1), rightCenter - digitW / 2, topY, scale, s.Lines, 180);
-                c.Text(t.Substring(0, 1), rightCenter - digitW / 2, bottomY, scale, s.Lines, 180);
+                int flip = yd > 60 ? 1 : 0;
+                foreach (int center in new[] { leftCenter, rightCenter })
+                {
+                    c.Text(t.Substring(flip, 1), center - digitW / 2, topY, scale, s.Lines, flip * 180);
+                    c.Text(t.Substring(1 - flip, 1), center - digitW / 2, bottomY, scale, s.Lines, flip * 180);
+                }
 
                 if (label != 50)
                 {

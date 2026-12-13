@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.DualShock;
 using UnityEngine.InputSystem.Switch;
+using UnityEngine.InputSystem.XInput;
 
 namespace ProPixelFootball
 {
@@ -13,12 +14,27 @@ namespace ProPixelFootball
     /// </summary>
     public class MenuInput
     {
-        public const float RepeatDelay = 0.3f, RepeatRate = 0.06f;
+        public const float RepeatDelay = 0.26f, RepeatRate = 0.065f;
+        const float StickOn = 0.5f, StickOff = 0.35f;   // hysteresis so a resting stick never jitters
 
         public bool Up, Down, Left, Right, Confirm, Back, Action, Action2, PagePrev, PageNext, Start;
         /// <summary>True on the frame any button or key is pressed.</summary>
         public bool Any;
         public InputDevice Device { get; private set; } = InputDevice.Keyboard;
+
+        public MenuInput()
+        {
+            // a pad that is already plugged in sets the icons from the first frame (PlayStation unless it is clearly Xbox or Switch)
+            var pad = Gamepad.current;
+            if (pad != null) Device = PadKind(pad);
+        }
+
+        static InputDevice PadKind(Gamepad pad)
+        {
+            if (pad is XInputController) return InputDevice.Xbox;
+            if (pad is SwitchProControllerHID) return InputDevice.Switch;
+            return InputDevice.PlayStation;   // DualShock / DualSense and unknown pads
+        }
 
         /// <summary>Forces which button icons are shown (used for previews and tests).</summary>
         public void SetDevice(InputDevice device) { Device = device; }
@@ -33,7 +49,6 @@ namespace ProPixelFootball
         {
             Up = Down = Left = Right = Confirm = Back = Action = Action2 = PagePrev = PageNext = Start = Any = false;
             var kb = Keyboard.current;
-            var pad = Gamepad.current;
             Vector2Int dir = Vector2Int.zero;
 
             if (kb != null)
@@ -52,24 +67,32 @@ namespace ProPixelFootball
                 if (kb.anyKey.wasPressedThisFrame) { Device = InputDevice.Keyboard; Any = true; }
             }
 
-            if (pad != null)
+            var pads = Gamepad.all;
+            for (int i = 0; i < pads.Count; i++)
             {
+                var pad = pads[i];
                 Vector2 stick = pad.leftStick.ReadValue();
                 Vector2 dpad = pad.dpad.ReadValue();
                 bool padUsed = false;
-                if (dpad.y > 0.5f || stick.y > 0.6f) { dir.y += 1; padUsed = true; }
-                if (dpad.y < -0.5f || stick.y < -0.6f) { dir.y -= 1; padUsed = true; }
-                if (dpad.x < -0.5f || stick.x < -0.6f) { dir.x -= 1; padUsed = true; }
-                if (dpad.x > 0.5f || stick.x > 0.6f) { dir.x += 1; padUsed = true; }
-                if (pad.buttonSouth.wasPressedThisFrame) { Confirm = true; padUsed = true; }
-                if (pad.buttonEast.wasPressedThisFrame) { Back = true; padUsed = true; }
-                if (pad.buttonWest.wasPressedThisFrame) { Action = true; padUsed = true; }
-                if (pad.buttonNorth.wasPressedThisFrame) { Action2 = true; padUsed = true; }
-                if (pad.leftShoulder.wasPressedThisFrame) { PagePrev = true; padUsed = true; }
-                if (pad.rightShoulder.wasPressedThisFrame) { PageNext = true; padUsed = true; }
-                if (pad.startButton.wasPressedThisFrame) { Start = true; padUsed = true; }
-                if (Confirm || Back || Action || Action2 || PagePrev || PageNext || Start) Any = true;
-                if (padUsed) Device = pad is DualShockGamepad ? InputDevice.PlayStation : pad is SwitchProControllerHID ? InputDevice.Switch : InputDevice.Xbox;
+                if (dpad.y > 0.5f) { dir.y += 1; padUsed = true; }
+                if (dpad.y < -0.5f) { dir.y -= 1; padUsed = true; }
+                if (dpad.x < -0.5f) { dir.x -= 1; padUsed = true; }
+                if (dpad.x > 0.5f) { dir.x += 1; padUsed = true; }
+                // stick: dominant axis only, with hysteresis (keeps a held direction until the stick really returns)
+                float th = heldDir != Vector2Int.zero ? StickOff : StickOn;
+                if (stick.magnitude > th)
+                {
+                    if (Mathf.Abs(stick.y) >= Mathf.Abs(stick.x)) dir.y += stick.y > 0 ? 1 : -1;
+                    else dir.x += stick.x > 0 ? 1 : -1;
+                    padUsed = true;
+                }
+                bool c = pad.buttonSouth.wasPressedThisFrame, b = pad.buttonEast.wasPressedThisFrame;
+                bool a = pad.buttonWest.wasPressedThisFrame, a2 = pad.buttonNorth.wasPressedThisFrame;
+                bool lp = pad.leftShoulder.wasPressedThisFrame, rp = pad.rightShoulder.wasPressedThisFrame;
+                bool st = pad.startButton.wasPressedThisFrame;
+                Confirm |= c; Back |= b; Action |= a; Action2 |= a2; PagePrev |= lp; PageNext |= rp; Start |= st;
+                if (c || b || a || a2 || lp || rp || st) { Any = true; padUsed = true; }
+                if (padUsed) Device = PadKind(pad);
             }
 
             dir.x = Mathf.Clamp(dir.x, -1, 1);
@@ -86,7 +109,7 @@ namespace ProPixelFootball
             }
             else if (dir != Vector2Int.zero)
             {
-                heldTime += Time.unscaledDeltaTime;
+                heldTime += Mathf.Min(Time.unscaledDeltaTime, 0.1f);   // a slow frame (scene load) never fires a burst
                 if (heldTime >= nextRepeat) { fire = true; nextRepeat += RepeatRate; }
             }
             if (fire)

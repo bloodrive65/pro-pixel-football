@@ -310,7 +310,7 @@ namespace ProPixelFootball
                 bool heads = s >= 0f;
                 float a = Mathf.Abs(s);
                 float rx = Mathf.Max(0.6f, 3f * a);
-                const float cxf = 3.5f, cyf = 3.5f, ry = 3f;
+                const float ry = 3f;
                 for (int y = 0; y < 8; y++)
                     for (int x = 0; x < 8; x++)
                     {

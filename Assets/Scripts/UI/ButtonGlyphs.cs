@@ -9,7 +9,7 @@ namespace ProPixelFootball
     /// action: "Confirm", "Back", "Action", "Action2", "PagePrev", "PageNext", "Start",
     /// "Move" (d-pad / arrow keys), "Stick" (left stick / WASD).
     /// </summary>
-    public static class ButtonGlyphs
+    public static partial class ButtonGlyphs
     {
         public const int Height = 16;
 
@@ -54,6 +54,8 @@ namespace ProPixelFootball
                     default: return ArrowKeys();
                 }
             }
+            var packed = PackGlyph(device, action);
+            if (packed != null) return packed;
             switch (action)
             {
                 case "PagePrev": return Shoulder(device == InputDevice.PlayStation ? "L1" : device == InputDevice.Xbox ? "LB" : "L");
@@ -89,6 +91,29 @@ namespace ProPixelFootball
                 case "Action": return FaceLetter("Y", White);
                 default: return FaceLetter("X", White);
             }
+        }
+
+        /// <summary>EggBoyColor pack icon baked into ButtonGlyphs.Pack.Generated.cs, or null.</summary>
+        static PixelCanvas PackGlyph(InputDevice device, string action)
+        {
+            string dev = device.ToString();
+            foreach (var icon in PackIcons)
+            {
+                if (icon[0] != dev || icon[1] != action) continue;
+                int w = icon[2].Length, h = icon.Length - 2;
+                var c = new PixelCanvas(w, Height, Clear);
+                for (int r = 0; r < h && r < Height; r++)
+                {
+                    string row = icon[2 + r];
+                    for (int x = 0; x < w && x < row.Length; x++)
+                    {
+                        int k = PackChars.IndexOf(row[x]);
+                        if (k >= 0 && k < PackPalette.Length) c.Set(x, Height - 1 - r, PackPalette[k]);
+                    }
+                }
+                return c;
+            }
+            return null;
         }
 
         enum Shape { Cross, Circle, Square, Triangle }
@@ -186,11 +211,13 @@ namespace ProPixelFootball
 
         static PixelCanvas Keycap(string label)
         {
-            int w = Mathf.Max(13, PixelUI.Measure(label, PixFont.Body) + 6);
+            // single letters use the bold body font; longer key names use the small font so the cap stays compact
+            PixFont font = label.Length == 1 ? PixFont.Body : PixFont.Small;
+            int w = Mathf.Max(13, PixelUI.Measure(label, font) + 6);
             var c = new PixelCanvas(w, Height, Clear);
             RoundRect(c, 0, 1, w, 14, KeyTop, KeyTop, KeyEdge);
             c.FillRect(1, 1, w - 2, 2, KeyEdge);   // the front edge of the key
-            PixelText.Draw(c, label, w / 2 + (label.Length == 1 ? 1 : 0), 4, KeyInk, PixFont.Body, Align.Center);
+            PixelText.Draw(c, label, w / 2 + (label.Length == 1 ? 1 : 0), label.Length == 1 ? 3 : 5, KeyInk, font, Align.Center);
             return c;
         }
 

@@ -214,7 +214,9 @@ namespace ProPixelFootball
             float texHalfH = FieldSpace.TextureHeight * 0.5f / FieldSpace.PixelsPerUnit + 4f; // room for the top goal post
             position.x = half.x >= texHalfW ? 0f : Mathf.Clamp(position.x, -texHalfW + half.x, texHalfW - half.x);
             position.y = half.y >= texHalfH ? 0f : Mathf.Clamp(position.y, -texHalfH + half.y, texHalfH - half.y);
-            transform.position = FieldSpace.SnapToPixel(position);
+            // Snap to the render texture's pixel grid (denser than the logical grid when PixelScreen.Density > 1).
+            float step = screen.WorldPerPixel;
+            transform.position = new Vector3(Mathf.Round(position.x / step) * step, Mathf.Round(position.y / step) * step, transform.position.z);
         }
     }
 }

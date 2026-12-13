@@ -158,12 +158,12 @@ namespace ProPixelFootball
         // action, keyboard, PlayStation, Xbox, Switch
         static readonly string[][] MenuRows =
         {
-            new[] { "MOVE", "ARROWS / WASD", "D-PAD", "D-PAD", "D-PAD" },
+            new[] { "MOVE", "ARROWS", "D-PAD", "D-PAD", "D-PAD" },
             new[] { "SELECT", "ENTER", "CROSS", "A", "B" },
             new[] { "BACK", "ESC", "CIRCLE", "B", "A" },
             new[] { "RANDOMIZE", "R", "SQUARE", "X", "Y" },
             new[] { "STAFF", "T", "TRIANGLE", "Y", "X" },
-            new[] { "CHANGE TEAM", "Q / E", "L1 / R1", "LB / RB", "L / R" },
+            new[] { "TEAM", "Q / E", "L1 / R1", "LB / RB", "L / R" },
         };
         static readonly string[][] FieldRows =
         {
@@ -174,7 +174,7 @@ namespace ProPixelFootball
             new[] { "MAIN MENU", "BACKSPACE", "CIRCLE", "B", "A" },
         };
         static readonly string[] Heads = { "", "KEYBOARD", "PLAYSTATION", "XBOX", "SWITCH" };
-        static readonly int[] ColX = { 30, 120, 220, 310, 390 };
+        static readonly int[] ColX = { 28, 128, 226, 316, 394 };
         float time;
 
         public override void Tick(MenuInput input, float dt)

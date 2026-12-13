@@ -6,6 +6,7 @@ namespace ProPixelFootball
     [System.Serializable]
     public class TeamColors
     {
+        public int Build, Appearance;
         public Color32 Helmet = new Color32(30, 62, 140, 255);
         public Color32 HelmetStripe = new Color32(236, 238, 226, 255);
         public Color32 Jersey = new Color32(30, 62, 140, 255);

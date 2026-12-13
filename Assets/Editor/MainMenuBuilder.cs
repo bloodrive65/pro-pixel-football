@@ -27,9 +27,26 @@ namespace ProPixelFootball.EditorTools
             EditorUtility.DisplayDialog("Pro Pixel Football", "Main menu built. Press Play to start.", "OK");
         }
 
+        public static void WindowsDev()
+        {
+            if (!Application.isBatchMode) throw new System.InvalidOperationException("Batch mode only.");
+            PracticeFieldBuilder.BuildQuiet();
+            Build();
+            Directory.CreateDirectory("Builds/GameDay");
+            var report = BuildPipeline.BuildPlayer(new[] { ScenePath, PracticeFieldBuilder.ScenePath },
+                "Builds/GameDay/Pro Pixel Football.exe", BuildTarget.StandaloneWindows64, BuildOptions.Development);
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                throw new IOException("Windows build: " + report.summary.result);
+            Directory.CreateDirectory("Builds/GameDay/Licenses");
+            foreach (var path in Directory.GetFiles("docs/licenses", "*.txt"))
+                File.Copy(path, "Builds/GameDay/Licenses/" + Path.GetFileName(path), true);
+            File.Copy("docs/Game-Day.md", "Builds/GameDay/Game-Day.md", true);
+            File.Copy("docs/CREDITS.md", "Builds/GameDay/CREDITS.md", true);
+        }
+
         static void Build()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             if (!AssetDatabase.IsValidFolder("Assets/Scenes")) AssetDatabase.CreateFolder("Assets", "Scenes");
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);

@@ -17,6 +17,7 @@ namespace ProPixelFootball
         public float LineOfScrimmage = 35f;   // yards from the bottom end line (offense attacks up)
         public float FirstDownLine = 45f;
         public bool CanSnap;                  // pre-snap: Confirm snaps the ball
+        public int PlayClock = -1;            // seconds on the play clock, -1 = hidden
 
         public Team Offense => HomeHasBall ? Home : Away;
         public Team Defense => HomeHasBall ? Away : Home;
@@ -96,6 +97,7 @@ namespace ProPixelFootball
         public override void Tick(MenuInput input, float dt)
         {
             time += dt;
+            TickTicker(dt);
             if (bannerTime >= 0f) { bannerTime += dt; if (bannerTime >= BannerSeconds) bannerTime = -1f; }
             if (input == null) return;
             if (input.Start || input.Back)
@@ -113,56 +115,114 @@ namespace ProPixelFootball
             DrawScorebug(ui);
         }
 
-        // ---------------- scorebug ----------------
+        // ---------------- scorebug + ticker ----------------
+
+        string tickerLabel, tickerText;
+        float tickerTime = -1f, tickerSeconds;
+        public const int TickerH = 11;
+        public bool TickerActive => tickerTime >= 0f;
+
+        /// <summary>Show a one-line stat ticker under the scorebug ("RUSHING", "A. Cole 7 CAR 42 YDS") for a few seconds.</summary>
+        public void ShowTicker(string label, string text, float seconds = 7f)
+        {
+            tickerLabel = label; tickerText = text; tickerSeconds = Mathf.Max(1f, seconds);
+            if (tickerTime < 0f) tickerTime = 0f;
+            else tickerTime = Mathf.Min(tickerTime, 0.2f);   // already open: just swap the text
+        }
+
+        float TickerOpen()
+        {
+            if (tickerTime < 0f) return 0f;
+            float t = tickerTime;
+            return Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((tickerSeconds - t) / 0.2f);
+        }
+
+        void TickTicker(float dt)
+        {
+            if (tickerTime < 0f) return;
+            tickerTime += dt;
+            if (tickerTime >= tickerSeconds) tickerTime = -1f;
+        }
+
+        /// <summary>Total height of the bottom bar right now (scorebug row plus the ticker while it shows).</summary>
+        public int BottomHeight => BarH + Mathf.RoundToInt(TickerH * TickerOpen());
 
         void DrawScorebug(PixelUI ui)
         {
             var s = State;
-            int y = PixelUI.H - BarH;
-            ui.Blend(0, y, PixelUI.W, BarH, new Color32(8, 9, 12, 220));
+            int tick = Mathf.RoundToInt(TickerH * TickerOpen());
+            int y = PixelUI.H - BarH - tick;
+            ui.Blend(0, y, PixelUI.W, BarH + tick, new Color32(8, 9, 14, 230));
             ui.Fill(0, y, PixelUI.W, 1, UiTheme.Line);
-            int by = y + 3, bh = 14;
+            int by = y + 2, bh = BarH - 4;
 
             int x = 6;
             if (!s.Practice)
             {
-                x = TeamBlock(ui, s.Away, s.AwayScore, !s.HomeHasBall, false, x, by, bh) + 6;
-                x = TeamBlock(ui, s.Home, s.HomeScore, s.HomeHasBall, true, x, by, bh) + 10;
-                x = Box(ui, x, by, 70, bh, s.QuarterText + "  " + s.ClockText, s.Final ? UiTheme.Accent : UiTheme.Text) + 6;
+                x = TeamBlock(ui, s.Away, s.AwayScore, !s.HomeHasBall, false, x, by, bh) + 4;
+                x = TeamBlock(ui, s.Home, s.HomeScore, s.HomeHasBall, true, x, by, bh) + 8;
+                x = Box(ui, x, by, 74, bh, s.QuarterText + "  " + s.ClockText, s.Final ? UiTheme.Accent : UiTheme.Text) + 4;
             }
             else
             {
-                x = Box(ui, x, by, 70, bh, "PRACTICE", UiTheme.Accent) + 6;
+                x = Box(ui, x, by, 70, bh, "PRACTICE", UiTheme.Accent) + 4;
             }
-            x = Box(ui, x, by, 66, bh, s.DownText, UiTheme.Text) + 6;
-            x = Box(ui, x, by, 62, bh, s.SpotText, UiTheme.Text) + 6;
+            if (!s.Final)
+            {
+                x = Box(ui, x, by, 64, bh, s.DownText, UiTheme.Text) + 4;
+                x = Box(ui, x, by, 58, bh, s.SpotText, UiTheme.Text) + 4;
+                if (s.PlayClock >= 0 && !s.Practice)
+                    x = Box(ui, x, by, 26, bh, ":" + Mathf.Clamp(s.PlayClock, 0, 99).ToString("00"),
+                        s.PlayClock <= 5 ? UiTheme.Accent : UiTheme.Text) + 4;
+            }
 
             if (s.CanSnap && !BannerActive && Host?.Top == this)
             {
                 var input = Host != null ? Host.Input : null;
                 int w = PixelUI.MeasurePrompt(input, "Confirm", "Snap");
-                ui.Prompt(PixelUI.W - 6 - w, y + 2, input, "Confirm", "Snap", UiTheme.Text);
+                if (PixelUI.W - 6 - w >= x + 2)
+                    ui.Prompt(PixelUI.W - 6 - w, by + 1, input, "Confirm", "Snap", UiTheme.Text);
+            }
+
+            if (tick >= TickerH - 1 && !string.IsNullOrEmpty(tickerText))
+            {
+                int ty = PixelUI.H - TickerH + (TickerH - PixelUI.CapHeight(PixFont.Body)) / 2;
+                ui.Fill(0, PixelUI.H - TickerH, PixelUI.W, 1, new Color32(30, 32, 40, 255));
+                int lx = 6;
+                if (!string.IsNullOrEmpty(tickerLabel))
+                {
+                    ui.Text(tickerLabel, lx, ty, UiTheme.Accent, PixFont.Body);
+                    lx += PixelUI.Measure(tickerLabel, PixFont.Body) + 10;
+                }
+                ui.Text(PixelUI.Fit(tickerText, PixelUI.W - 6 - lx, PixFont.Body), lx, ty, UiTheme.Text, PixFont.Body);
             }
         }
 
+        /// <summary>Team box: helmet inside on the left (2 px clear all round), abbreviation, possession ball, score.</summary>
         static int TeamBlock(PixelUI ui, Team t, int score, bool hasBall, bool home, int x, int y, int h)
         {
-            var helmet = t != null ? TeamArt.HelmetSmall(t, !home) : null;
-            int hw = helmet != null ? helmet.Width : 16;
-            if (helmet != null) ui.Sprite(helmet, x, y + (h - helmet.Height) / 2);
-            x += hw + 3;
-            int w = 60;
+            const int w = 76;
             ui.Fill(x, y, w, h, UiTheme.Line);
             ui.Fill(x + 1, y + 1, w - 2, h - 2, UiTheme.Bg0);
-            if (t != null)
+            int ix = x + 1 + 2;   // inside the 1 px frame, plus 2 px clear
+            var helmet = t != null ? TeamArt.HelmetSmall(t, !home) : null;
+            if (helmet != null)
             {
-                var team = Uniforms.Hex(t.PrimaryColor);
-                ui.Fill(x + 1, y + 1, 2, h - 2, team);          // team color tab
+                int hy = y + (h - helmet.Height) / 2;
+                ui.Sprite(helmet, ix, hy);
+                ix += helmet.Width + 3;
             }
+            else ix += 19;
+            if (t != null) ui.Fill(x + 1, y + h - 2, w - 2, 1, Uniforms.Hex(t.PrimaryColor));   // team colour underline
             int ty = y + (h - PixelUI.CapHeight(PixFont.Body)) / 2;
-            ui.Text(GameHudState.Abbr(t), x + 6, ty, UiTheme.Text, PixFont.Body);
-            ui.Text(score.ToString(), x + w - 5, ty, UiTheme.Text, PixFont.Body, Align.Right);
-            if (hasBall) DrawBall(ui, x + 31, y + h / 2 - 2);
+            ui.Text(GameHudState.Abbr(t), ix, ty, UiTheme.Text, PixFont.Body);
+            int scoreRight = x + w - 5;
+            ui.Text(score.ToString(), scoreRight, ty, UiTheme.Text, PixFont.Body, Align.Right);
+            if (hasBall)
+            {
+                int scoreW = PixelUI.Measure(score.ToString(), PixFont.Body);
+                DrawBall(ui, scoreRight - scoreW - 10, y + h / 2 - 2);
+            }
             return x + w;
         }
 

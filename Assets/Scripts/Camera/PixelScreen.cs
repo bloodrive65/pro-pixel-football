@@ -33,6 +33,25 @@ namespace ProPixelFootball
 
         public Color LetterboxColor = Color.black;
 
+        [Tooltip("Render-texture pixels per logical pixel. The visible field area is set by the preset; the RT is this many times denser.")]
+        public int Density = 4;
+        [Tooltip("Largest render-texture width; density drops (whole steps) to stay under it.")]
+        public int MaxTextureWidth = 2400;
+
+        /// <summary>Density actually used for the current preset (1..Density, RT width capped at MaxTextureWidth).</summary>
+        public int RtDensity { get; private set; } = 1;
+        public int TextureWidth => Current.Width * RtDensity;
+        public int TextureHeight => Current.Height * RtDensity;
+        /// <summary>World units per render-texture pixel (snap step for the camera).</summary>
+        public float WorldPerPixel => 1f / (FieldSpace.PixelsPerUnit * RtDensity);
+
+        public static int DensityFor(int presetWidth, int density, int maxWidth)
+        {
+            int d = Mathf.Max(1, density);
+            while (d > 1 && presetWidth * d > maxWidth) d--;
+            return d;
+        }
+
         public int CurrentPreset { get; private set; }
         public Preset Current => Presets[CurrentPreset];
 
@@ -91,7 +110,8 @@ namespace ProPixelFootball
                 rt.Release();
                 Destroy(rt);
             }
-            rt = new RenderTexture(p.Width, p.Height, 24, RenderTextureFormat.ARGB32)
+            RtDensity = DensityFor(p.Width, Density, MaxTextureWidth);
+            rt = new RenderTexture(p.Width * RtDensity, p.Height * RtDensity, 24, RenderTextureFormat.ARGB32)
             {
                 name = "PixelScreen " + p.Name,
                 filterMode = FilterMode.Point,
@@ -119,8 +139,8 @@ namespace ProPixelFootball
             lastScreenH = Screen.height;
             var p = Presets[CurrentPreset];
             float fit = Mathf.Min(Screen.width / (float)p.Width, Screen.height / (float)p.Height);
-            // Whole-number scale (crisp, square pixels) unless that would leave big black borders,
-            // e.g. in a small editor Game tab. In full screen at 1080p, Game view is exactly 4x.
+            // Whole-number scale of the logical preset (crisp, square pixels) unless that would leave big black
+            // borders, e.g. in a small editor Game tab. At 1080p the Game preset is 4x, i.e. its 1920 px RT shows 1:1.
             float scale = fit >= 1f && Mathf.Floor(fit) / fit >= 0.85f ? Mathf.Floor(fit) : fit;
             image.rectTransform.sizeDelta = new Vector2(p.Width * scale, p.Height * scale);
         }

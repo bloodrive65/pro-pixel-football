@@ -74,10 +74,13 @@ namespace ProPixelFootball
             int a = FindIndex(lastAwayId);
             int h = FindIndex(lastHomeId);
             if (a < 0) a = 0;
-            if (h < 0)
+            bool fresh = h < 0;
+            if (fresh)
             {
+                // first visit: the favorite team (last team the player picked, kept in the league save) plays at home
                 int userIdx = FindIndex(league.UserTeamId);
                 h = (userIdx >= 0 && userIdx != a) ? userIdx : (a == 0 ? 1 : 0);
+                if (userIdx >= 0) lastUserIsHome = true;
             }
             if (a == h && teams.Count > 1) h = (a + 1) % teams.Count;
 
@@ -205,6 +208,9 @@ namespace ProPixelFootball
             lastAwayId = teams[awayIndex].Id;
             lastHomeId = teams[homeIndex].Id;
             lastUserIsHome = userIsHome;
+            // remember the player's team as the favorite (saved with the league on the next autosave)
+            var league = GameSession.League;
+            if (league != null) league.UserTeamId = userIsHome ? lastHomeId : lastAwayId;
         }
 
         void RefreshTargets(bool snap)
@@ -275,11 +281,13 @@ namespace ProPixelFootball
             // Spotlighted lower player showcase band
             DrawSpotlightBand(ui, away, home, activeInput);
 
-            // Bottom prompt bar
+            // Bottom prompt bar (concise labels so left prompts never collide with right-aligned Confirm)
             ui.Footer(activeInput,
                 "Back", "back",
-                "Action2", "roster sheet",
-                "Action", "random teams",
+                "Action2", "roster",
+                "Action", "random",
+                "PagePrev", "",
+                "PageNext", "switch side",
                 "Confirm", "continue");
         }
 
@@ -308,14 +316,14 @@ namespace ProPixelFootball
                 ui.Fill(plateX + 1, plateY + 1, plateW - 2, 1, new Color32(255, 255, 255, 70));
             }
 
-            // Small helmet slightly overlapping left edge of the plate
+            // Small helmet neatly inside the left edge of the plate
             PixelCanvas helmet = TeamArt.HelmetSmall(team, facingRight: !isHome);
-            int helmetX = plateX - 2;
+            int helmetX = plateX + 2;
             int helmetY = plateY + (plateH - helmet.Height) / 2;
             ui.Sprite(helmet, helmetX, helmetY, 1, false, focused ? (byte)255 : (byte)205);
 
             // Team name inside plate (right of helmet)
-            int textLeft = plateX + helmet.Width + 1;
+            int textLeft = helmetX + helmet.Width + 2;
             int textAvail = (plateX + plateW - 4) - textLeft;
             int textCenterX = textLeft + textAvail / 2;
             DrawFittedTeamName(ui, team, textCenterX, plateY, plateH, textAvail, focused);
@@ -488,22 +496,28 @@ namespace ProPixelFootball
             int markerY = 182;
             DrawControllerMarker(ui, markerX, markerY, userIsHome);
 
-            // Subtle CPU tag on the non-user side
+            // Grey CPU badge matching the P1 badge size/style on the non-user side
             int cpuX = userIsHome ? 168 : 312;
-            ui.TextShadow("CPU", cpuX, 184, new Color32(198, 204, 214, 255), UiTheme.Black, PixFont.Small, Align.Center);
-
-            // Compact side-switch pill centered between players
-            string switchHint = activeInput.Name("Pages");
-            if (!string.IsNullOrEmpty(switchHint))
-            {
-                int hw = PixelUI.Measure(switchHint, PixFont.Small) + 10;
-                ui.Blend(240 - hw / 2, 203, hw, 11, new Color32(14, 18, 24, 150));
-                ui.Frame(240 - hw / 2, 203, hw, 11, new Color32(90, 98, 112, 180));
-                ui.Text(switchHint, 240, 206, UiTheme.Text, PixFont.Small, Align.Center);
-            }
+            DrawCpuBadge(ui, cpuX, markerY);
 
             // Bottom rim of band
             ui.Fill(0, bandTop + bandH - 1, PixelUI.W, 1, new Color32(18, 20, 26, 255));
+        }
+
+        void DrawCpuBadge(PixelUI ui, int cx, int cy)
+        {
+            Color32 rim = new Color32(42, 46, 54, 255);
+            Color32 body = new Color32(84, 90, 102, 255);
+            Color32 hi = new Color32(124, 132, 146, 255);
+
+            ui.Fill(cx - 8, cy - 9, 16, 18, rim);
+            ui.Fill(cx - 9, cy - 8, 18, 16, rim);
+            ui.Fill(cx - 7, cy - 8, 14, 16, body);
+            ui.Fill(cx - 8, cy - 7, 16, 14, body);
+            ui.Fill(cx - 6, cy - 7, 12, 3, hi);
+
+            int ch = PixelUI.CapHeight(PixFont.Small);
+            ui.TextShadow("CPU", cx, cy - ch / 2, UiTheme.Text, rim, PixFont.Small, Align.Center);
         }
 
         void DrawControllerMarker(PixelUI ui, int cx, int cy, bool pointingRight)
@@ -532,8 +546,23 @@ namespace ProPixelFootball
 
         static void DrawFloorShadow(PixelUI ui, int cx, int cy, int rx, int ry)
         {
-            ui.Blend(cx - rx, cy - ry / 2, rx * 2, ry, new Color32(0, 0, 0, 75));
-            ui.Blend(cx - rx + 6, cy - ry / 2 - 1, (rx - 6) * 2, ry + 2, new Color32(0, 0, 0, 90));
+            // Three concentric alpha-blended ellipses for a soft feathered studio floor shadow
+            DrawAlphaEllipse(ui, cx, cy, rx, ry, new Color32(0, 0, 0, 38));
+            DrawAlphaEllipse(ui, cx, cy, (rx * 4) / 5, Math.Max(2, (ry * 4) / 5), new Color32(0, 0, 0, 56));
+            DrawAlphaEllipse(ui, cx, cy, (rx * 3) / 5, Math.Max(1, (ry * 3) / 5), new Color32(0, 0, 0, 72));
+        }
+
+        static void DrawAlphaEllipse(PixelUI ui, int cx, int cy, int rx, int ry, Color32 c)
+        {
+            if (rx <= 0 || ry <= 0) return;
+            for (int dy = -ry; dy <= ry; dy++)
+            {
+                float ny = dy / (float)ry;
+                float inside = 1f - ny * ny;
+                if (inside < 0f) continue;
+                int halfW = Mathf.RoundToInt(rx * Mathf.Sqrt(inside));
+                if (halfW > 0) ui.Blend(cx - halfW, cy + dy, halfW * 2, 1, c);
+            }
         }
 
         static void PickShowcasePlayer(Team team, out int number, out int skinTone)

@@ -35,7 +35,6 @@ namespace ProPixelFootball
 
         static readonly Color32 HeaderGold = new Color32(244, 178, 56, 255);
         static readonly Color32 HighlightRowFill = new Color32(66, 126, 48, 145);
-        static readonly Color32 TableBg = new Color32(10, 13, 18, 215);
         static readonly Color32 FootballLeather = new Color32(158, 72, 34, 255);
         static readonly Color32 FootballShade = new Color32(104, 42, 18, 255);
 
@@ -216,6 +215,13 @@ namespace ProPixelFootball
                 }
             }
 
+            if (Host != null && loadOp == null && !activated && elapsed >= MinHoldSeconds)
+            {
+                // async load could not start: fall back to a plain load so the player never gets stuck here
+                activated = true;
+                UiHost.LoadScene(sceneName);
+            }
+
             if (Host != null && loadOp != null && !activated)
             {
                 bool ready = loadOp.progress >= 0.9f;
@@ -320,13 +326,8 @@ namespace ProPixelFootball
             const int w = 448;
             const int h = 84;
 
-            ui.Blend(x, y, w, h, TableBg);
-
-            // Faint team emblem watermark inside the table
-            PixelCanvas emblem = TeamArt.Emblem(slide.Team);
-            int embX = x + (w - emblem.Width) / 2 + 24;
-            int embY = y + (h - emblem.Height) / 2;
-            ui.Sprite(emblem, embX, embY, 1, false, 34);
+            // Solid dark interior so background art never muddies the rating numbers
+            ui.Fill(x, y, w, h, new Color32(11, 14, 20, 255));
 
             // Crisp outer frame
             ui.Frame(x, y, w, h, UiTheme.Text, 1);

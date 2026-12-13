@@ -27,6 +27,16 @@ namespace ProPixelFootball
         GameHud hud;
         readonly GameHudState state = new GameHudState();
         bool paused, pendingRunoff;
+        bool changePossession;          // set at a touchdown / safety / turnover on downs; applied once PracticePlay is set again
+        float nextSpot = OpeningSpot;   // where the new offense starts
+        float playClock = -1f;
+        int playsThisDrive, yardsThisDrive, playsSinceTicker, tickerTurn;
+        int downAtSnap = 1;
+        readonly int[] carries = new int[2], rushYards = new int[2];   // [0] = away, [1] = home
+
+        public const float PlayClockSeconds = 40f;
+        public const float TickerSeconds = 6.5f;
+        public const int PlaysBetweenTickers = 3;
 
         void Start()
         {
@@ -59,7 +69,11 @@ namespace ProPixelFootball
         void BeginIntro()
         {
             Current = Phase.Intro;
-            if (play != null) play.InputEnabled = false;
+            if (play != null)
+            {
+                play.InputEnabled = false;
+                play.gameObject.SetActive(false);   // nobody lined up on the field during the intro and the toss
+            }
 
             toss = gameObject.AddComponent<CoinToss>();
             toss.Stage();                       // the captains are already at midfield when the camera gets there
@@ -102,11 +116,15 @@ namespace ProPixelFootball
 
             if (play != null)
             {
-                play.SetupDrive(OpeningSpot, true);
+                play.gameObject.SetActive(true);
+                play.SetupDrive(OpeningSpot, true);   // picks the receiving team from MatchSetup
                 play.InputEnabled = true;
             }
             if (cam != null) cam.ReleaseToFollow();
+            playClock = PlayClockSeconds;
             PushHud();
+            string stadium = MatchSetup.Stadium;
+            if (!string.IsNullOrEmpty(stadium)) hud.ShowTicker("LIVE", stadium + "  -  " + MatchSetup.Weather + ", " + MatchSetup.Temperature + " F", TickerSeconds);
         }
 
         // ---------------- practice ----------------
@@ -149,6 +167,8 @@ namespace ProPixelFootball
 
         void OnPlayStarted()
         {
+            downAtSnap = play != null ? play.Down : 1;
+            playClock = -1f;
             if (Current != Phase.Game) return;
             if (pendingRunoff) { RunClock(RunoffAfterPlay); pendingRunoff = false; }
         }
@@ -156,21 +176,97 @@ namespace ProPixelFootball
         void OnPlayEnded(PracticePlay.PlayResult r)
         {
             if (hud == null) return;
+            bool game = Current == Phase.Game;
+            int side = state.HomeHasBall ? 1 : 0;
+            if (game)
+            {
+                carries[side]++;
+                rushYards[side] += r.Yards;
+                playsThisDrive++;
+                yardsThisDrive += r.Yards;
+                playsSinceTicker++;
+            }
+            pendingRunoff = !r.Touchdown && !r.Safety && !r.TurnoverOnDowns && !r.OutOfBounds;
+
             if (r.Touchdown)
             {
-                if (Current == Phase.Game)
+                if (game)
                 {
-                    // touchdown plus the extra point
-                    if (state.HomeHasBall) state.HomeScore += 7; else state.AwayScore += 7;
-                    pendingRunoff = false;
+                    if (state.HomeHasBall) state.HomeScore += 7; else state.AwayScore += 7;   // touchdown plus the extra point
+                    QueuePossessionChange(OpeningSpot);
                 }
                 hud.ShowBanner("TOUCHDOWN");
             }
-            else
+            else if (r.Safety)
             {
-                if (r.FirstDown) hud.ShowBanner("FIRST DOWN");
-                pendingRunoff = true;
+                if (game)
+                {
+                    if (state.HomeHasBall) state.AwayScore += 2; else state.HomeScore += 2;
+                    QueuePossessionChange(OpeningSpot);
+                }
+                hud.ShowBanner("SAFETY");
             }
+            else if (r.TurnoverOnDowns)
+            {
+                // the other team takes over where the ball was downed, now attacking up the screen
+                if (game) QueuePossessionChange(Mathf.Clamp(120f - Mathf.Round(r.EndSpot), 11f, 99f));
+                hud.ShowBanner("TURNOVER ON DOWNS", false);
+            }
+            else if (r.FirstDown) hud.ShowBanner("FIRST DOWN");
+            else if (game && playsSinceTicker >= PlaysBetweenTickers) ShowStatTicker();
+        }
+
+        void QueuePossessionChange(float spot)
+        {
+            changePossession = true;
+            nextSpot = spot;
+        }
+
+        void ApplyPossessionChange()
+        {
+            changePossession = false;
+            state.HomeHasBall = !state.HomeHasBall;
+            Team o = state.HomeHasBall ? state.Home : state.Away, d = state.HomeHasBall ? state.Away : state.Home;
+            play.SetupDrive(nextSpot, true);
+            play.SetTeams(o, state.HomeHasBall, d, !state.HomeHasBall);   // after SetupDrive, which re-applies the opening teams
+            playsThisDrive = yardsThisDrive = 0;
+            playClock = PlayClockSeconds;
+        }
+
+        /// <summary>Occasional broadcast ticker under the scorebug: rushing totals, the current drive, the weather.</summary>
+        void ShowStatTicker()
+        {
+            playsSinceTicker = 0;
+            int side = state.HomeHasBall ? 1 : 0;
+            Team off = state.Offense;
+            switch (tickerTurn++ % 3)
+            {
+                case 0:
+                {
+                    var rb = BestAt(off, "RB");
+                    string who = rb != null ? rb.ShortName : GameHudState.Abbr(off);
+                    hud.ShowTicker("RUSHING", who + "  " + carries[side] + " CAR  " + rushYards[side] + " YDS", TickerSeconds);
+                    break;
+                }
+                case 1:
+                    hud.ShowTicker("THIS DRIVE", playsThisDrive + (playsThisDrive == 1 ? " PLAY  " : " PLAYS  ") + yardsThisDrive + " YDS", TickerSeconds);
+                    break;
+                default:
+                {
+                    hud.ShowTicker("RUSHING", GameHudState.Abbr(state.Away) + " " + rushYards[0] + " YDS  /  " +
+                        GameHudState.Abbr(state.Home) + " " + rushYards[1] + " YDS", TickerSeconds);
+                    break;
+                }
+            }
+        }
+
+        static Player BestAt(Team t, string pos)
+        {
+            if (t == null || t.Roster == null) return null;
+            Player best = null;
+            foreach (var p in t.Roster)
+                if (p != null && p.Position == pos && (best == null || p.Overall > best.Overall)) best = p;
+            return best;
         }
 
         void RunClock(float seconds)
@@ -193,14 +289,27 @@ namespace ProPixelFootball
         void Update()
         {
             if (play == null || hud == null) return;
-            // the game clock runs while the ball is live
-            if (Current == Phase.Game && !paused && play.Current == PracticePlay.State.Live) RunClock(Time.deltaTime);
+            float dt = Time.deltaTime;
+            bool live = play.Current == PracticePlay.State.Live;
+            bool preSnap = play.Current == PracticePlay.State.PreSnap;
+
+            if (Current == Phase.Game && !paused)
+            {
+                if (changePossession && preSnap && !hud.BannerActive) ApplyPossessionChange();
+                if (live) RunClock(dt);                 // the game clock runs while the ball is live
+                if (preSnap)
+                {
+                    if (playClock < 0f) playClock = PlayClockSeconds;
+                    playClock = Mathf.Max(0f, playClock - dt);
+                }
+            }
 
             state.Down = play.Down;
             state.ToGo = play.ToGo;
             state.LineOfScrimmage = play.LineOfScrimmage;
             state.FirstDownLine = play.FirstDownLine;
-            state.CanSnap = !paused && play.Current == PracticePlay.State.PreSnap && host.Top == hud;
+            state.PlayClock = Current == Phase.Game && preSnap && !changePossession ? Mathf.CeilToInt(playClock) : -1;
+            state.CanSnap = !paused && preSnap && !changePossession && host.Top == hud && !state.Final;
         }
     }
 }

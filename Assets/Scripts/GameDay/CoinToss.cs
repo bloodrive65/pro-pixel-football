@@ -48,8 +48,8 @@ namespace ProPixelFootball
     public class CoinToss : MonoBehaviour
     {
         // captain spots: (across, along) in yards from the center of the 50, front-most last
-        public static readonly Vector2[] AwaySpots = { new Vector2(-4.4f, 2.2f), new Vector2(-4.4f, 0f), new Vector2(-4.4f, -2.2f) };
-        public static readonly Vector2[] HomeSpots = { new Vector2(4.4f, 2.2f), new Vector2(4.4f, 0f), new Vector2(4.4f, -2.2f) };
+        public static readonly Vector2[] AwaySpots = { new Vector2(-3.9f, 2.3f), new Vector2(-4.9f, 0.4f), new Vector2(-3.9f, -1.5f) };
+        public static readonly Vector2[] HomeSpots = { new Vector2(3.9f, 2.3f), new Vector2(4.9f, 0.4f), new Vector2(3.9f, -1.5f) };
         public static readonly Vector2[] CameraSpots = { new Vector2(10.5f, 7.0f), new Vector2(-8.5f, -6.0f), new Vector2(8.0f, -6.2f) };
         public static readonly bool[] CameraFacesRight = { false, true, false };
 
@@ -74,6 +74,7 @@ namespace ProPixelFootball
             public TeamColors Colors;
             public bool Home;
             public int Number;
+            public int Index;
             public float Phase;
         }
 
@@ -118,7 +119,7 @@ namespace ProPixelFootball
             var numbers = CaptainNumbers(team);
             for (int i = 0; i < spots.Length; i++)
             {
-                var c = new Captain { Colors = colors, Home = home, Number = numbers[i], Phase = i * 0.37f + (home ? 0.2f : 0f) };
+                var c = new Captain { Colors = colors, Home = home, Number = numbers[i], Index = i, Phase = i * 0.37f + (home ? 0.2f : 0f) };
                 c.Sr = Spawn((home ? "Home" : "Away") + " Captain " + (i + 1), Mid(spots[i].x, spots[i].y), null, true);
                 captains.Add(c);
             }
@@ -248,9 +249,14 @@ namespace ProPixelFootball
 
         Sprite CaptainSprite(Captain c, bool celebrate)
         {
-            // Visitors stand on the left facing right, home on the right facing left.
-            var art = PlayerPainter.Paint(c.Colors, true, out Vector2 pivot);
-            return sprites.Get(art, pivot, "Captain");
+            // Visitors stand on the left facing right, home on the right facing left, across the logo.
+            PlayerPose pose = celebrate ? PlayerPose.Celebrate : PlayerPose.Idle;
+            // three-quarter view toward each other so faces and numbers read; the captain nearest the camera turns most
+            PlayerFacing facing = c.Home ? (c.Index == 1 ? PlayerFacing.Left : PlayerFacing.DownLeft) : (c.Index == 1 ? PlayerFacing.Right : PlayerFacing.DownRight);
+            int count = Mathf.Max(1, PlayerArt.FrameCount(pose));
+            float secs = Mathf.Max(0.05f, PlayerArt.FrameSeconds(pose));
+            int frame = Mathf.FloorToInt((clock + c.Phase) / secs) % count;
+            return PlayerSprites.Get(c.Colors, pose, facing, frame, c.Number);
         }
     }
 }

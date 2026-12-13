@@ -17,9 +17,6 @@ namespace ProPixelFootball.EditorTools
         const string FieldPath = SpriteFolder + "/PracticeField.png";
         const string GoalPostNearPath = SpriteFolder + "/GoalPostNear.png";
         const string GoalPostFarPath = SpriteFolder + "/GoalPostFar.png";
-        const string PlayerFolder = "Assets/Sprites/Players";
-        const string OffensePath = PlayerFolder + "/Placeholder_Home_Back.png";
-        const string DefensePath = PlayerFolder + "/Placeholder_Away_Front.png";
         public const string ScenePath = "Assets/Scenes/PracticeField.unity";
 
         [MenuItem("Pro Pixel Football/Build Practice Field", priority = 1)]
@@ -34,7 +31,7 @@ namespace ProPixelFootball.EditorTools
         /// <summary>Builds the practice field without any pop-ups (used by Build Everything).</summary>
         public static void BuildQuiet()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             EnsureFolder("Assets/Sprites");
             EnsureFolder(SpriteFolder);
@@ -47,13 +44,7 @@ namespace ProPixelFootball.EditorTools
             WritePng(nearPost, GoalPostNearPath);
             var farPost = FieldPainter.PaintGoalPost(true, out Vector2 farPivot);
             WritePng(farPost, GoalPostFarPath);
-            EnsureFolder(PlayerFolder);
-            var offenseArt = PlayerPainter.Paint(TeamColors.Home(), false, out Vector2 playerPivot);
-            WritePng(offenseArt, OffensePath);
-            WritePng(PlayerPainter.Paint(TeamColors.Away(), true, out _), DefensePath);
             AssetDatabase.Refresh();
-            ConfigurePixelSprite(OffensePath, playerPivot);
-            ConfigurePixelSprite(DefensePath, playerPivot);
             ConfigurePixelSprite(FieldPath, new Vector2(0.5f, 0.5f));
             ConfigurePixelSprite(GoalPostNearPath, nearPivot);
             ConfigurePixelSprite(GoalPostFarPath, farPivot);
@@ -63,8 +54,7 @@ namespace ProPixelFootball.EditorTools
             var farSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GoalPostFarPath);
             if (fieldSprite == null || nearSprite == null || farSprite == null)
             {
-                Debug.LogError("[PPF] Could not load the generated field sprites.");
-                return;
+                throw new IOException("Field sprites unavailable.");
             }
 
             // 2. Build the scene.
@@ -81,9 +71,8 @@ namespace ProPixelFootball.EditorTools
             AddPost(posts.transform, farSprite, "Top Goal Post", FieldSpace.ToWorld(FieldSpace.FieldLength, FieldSpace.FieldWidth * 0.5f), 5);
 
             var playGo = new GameObject("Practice Play");
-            var play = playGo.AddComponent<PracticePlay>();
-            play.OffenseSprite = AssetDatabase.LoadAssetAtPath<Sprite>(OffensePath);
-            play.DefenseSprite = AssetDatabase.LoadAssetAtPath<Sprite>(DefensePath);
+            playGo.AddComponent<PracticePlay>();
+            new GameObject("Game Day").AddComponent<GameDayDirector>();
 
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";

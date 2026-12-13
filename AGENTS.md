@@ -1,14 +1,28 @@
 # Instructions for AI agents
 
-Read this file first, then `docs/STATUS.md`, `docs/DESIGN.md` and `docs/GAME_PLAN.md` (open decisions), before changing anything.
+Read this file first, then `docs/STATUS.md`, `docs/DESIGN.md` (especially **Reference games**) and `docs/GAME_PLAN.md` (open decisions), before changing anything.
 
 ## The project
 
 - **Game:** a fun, semi-serious American football sim in the spirit of College Bowl and Legend Bowl. Official title: **Pro Pixel Football**. Pro league only (32 teams, ~53-man rosters), Windows, full controller support.
 - **Engine:** Unity 6 (6000.x), Universal Render Pipeline (URP).
-- **Art style:** 16-bit pixel art, 2D sprites, 3/4 top-down camera (inspired by Legend Bowl / College Bowl; original art only). See `docs/DESIGN.md`.
+- **Character art:** Before drawing or reviewing any character, open the [approved No. 28 guide and artwork](Art/Character-Standard/README.md). This overrides earlier character drafts and external style references. Match the matte colors, grouped shading and outline-free silhouette across every role and screen. Original 2D sprites, 3/4 field camera.
 - **Art tools:** a pixel editor (Aseprite or similar) for sprites; source files in `Art/`, exported PNGs in `Assets/Sprites/`. Blender 5.3 is optional, for reference renders only.
 - **Owner:** bloodrive65 (Bloody Dragon). Company name in Unity: Bloody Dragon.
+
+## How tasks arrive
+
+The owner writes each task as a short, self-contained note. A well-formed one looks like this:
+
+> **Task:** Add 4th-down decision logic to the play-calling AI.
+> **Where:** new `Assets/Scripts/AI/`, called from `PracticePlay.cs`.
+> **Done when:** on 4th down the AI punts, kicks or goes for it based on distance, score and clock, and logs the choice. Headless compile is clean.
+> **Not in scope:** timeouts, two-point tries, clock management.
+> **Reference:** `docs/DESIGN.md` → Reference games → Game situations.
+
+If a task is missing **Where** or **Done when**, ask the owner before writing code. Guessing at scope is the most expensive mistake available to you here: it wastes the session, and it produces a change the owner has to review and reject.
+
+Everything not listed under "Not in scope" is still in scope only if this repo's docs already decided it. **TBD** rows in `docs/DESIGN.md` are open questions, not decisions.
 
 ## Rules
 
@@ -19,6 +33,30 @@ Read this file first, then `docs/STATUS.md`, `docs/DESIGN.md` and `docs/GAME_PLA
 5. **Large files** (models, textures, audio, video, fonts) are stored with Git LFS through `.gitattributes`. Don't commit any file over 100 MB without LFS.
 6. **Scripts** go in `Assets/Scripts/<Area>/` (for example `Gameplay/`, `AI/`, `UI/`, `Data/`). Editor-only tools go in `Assets/Editor/`.
 7. **Plain language** in docs and UI text. The owner prefers clear, step-by-step explanations.
+8. **Commit `.meta` files with the asset.** A `.cs` or folder committed without its `.meta` gets a fresh GUID on the next clone, and every scene or prefab that referenced it silently breaks. `git status` should never show a `.meta` next to a file you just added. `.gitignore` does not ignore `.meta` on purpose; do not add a rule that does.
+9. **Verify before you claim done.** See [Build and verify](#build-and-verify). Code that looks right but does not compile is not done, and neither is a feature the owner still has to wire up in the Inspector without being told.
+10. **Touch these only when the task is about them:** `ProjectSettings/*.asset`, `.meta` files, and `.unity` / `.prefab` YAML. Say so in the commit if you do. Never hand-edit GUIDs.
+
+## Build and verify
+
+Unity accepts a script that does not compile and only complains in the Console. Always get a clean compile before reporting success, and quote the result.
+
+**Option A: headless compile (fastest, no GUI).**
+
+```
+"C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -quit -nographics -projectPath . -logFile Logs/batchcompile.log
+```
+
+Then search `Logs/batchcompile.log` for `error CS` and `Exception`. Zero `error CS` lines means it compiled. `Logs/` is git-ignored; delete the log afterwards.
+
+**Option B: in the Editor.** After the domain reload, the Console must show no red errors, and `Logs/PPF_Console.txt` (written by `Assets/Editor/ConsoleLogToFile.cs`) must show no `error CS` or `Exception` lines. Read that file rather than assuming. Menu: **Pro Pixel Football > Open Console Log**.
+
+**Version is pinned.** `ProjectSettings/ProjectVersion.txt` says `6000.6.12f1` (URP 17.6, Input System 1.20). Both are newer than most model training data. If you are not certain an API exists in this version, check the docs or copy the pattern already used in `Assets/Scripts/`, instead of guessing.
+
+**Scenes and prefabs are not C#.** Serialized references live in `.unity` / `.prefab` YAML. If a change needs a new scene object or a field wired in the Inspector, do one of these and say which:
+
+- write a deterministic editor script under `Assets/Editor/` (see `MainMenuBuilder.cs` and `PracticeFieldBuilder.cs` for the pattern), or
+- add the field with a safe default so the game still runs unwired, and tell the owner exactly what to click.
 
 ## Folder layout
 

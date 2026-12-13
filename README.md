@@ -13,4 +13,6 @@ A fun, semi-serious American football sim made in Unity 6 and Blender by Bloody 
 2. Clone this repo with GitHub Desktop. It handles Git LFS for large files automatically.
 3. In Unity Hub, choose **Add → Add project from disk** and pick the cloned folder.
 
-Private project. All rights reserved.
+All rights reserved. The source is public so that AI assistants and collaborators can read it. Public visibility is not a licence: no reuse, redistribution or derivative works.
+
+For AI assistants, the reading order is `AGENTS.md`, then `docs/STATUS.md`, then `docs/DESIGN.md` (Reference games), then `docs/GAME_PLAN.md`.

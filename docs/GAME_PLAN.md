@@ -5,7 +5,7 @@ AI agents: don't build a system whose questions are still open. Ask the owner fi
 
 ## Decided
 
-- 2026-12-05: Art style is 16-bit pixel art, 2D sprites, 3/4 top-down camera (see DESIGN.md).
+- 2026-12-12: All 2D characters follow the [balanced No. 28 art standard](../Art/Character-Standard/README.md). Keep the 3/4 top-down field camera.
 - 2026-12-05: Engine is Unity 6 (URP 2D). Repo is private on GitHub.
 - 2026-12-05: **Title: Pro Pixel Football.**
 - 2026-12-05: **Pro league only.** 32 fictional teams, ~53-man rosters, 2 conferences × 4 divisions × 4 teams, 17-game season, 7-team-per-conference playoffs.
@@ -15,6 +15,7 @@ AI agents: don't build a system whose questions are still open. Ask the owner fi
 - 2026-12-05: **Pause and take control anywhere:** any sim or mode (single play, drive, game, week, season) can be paused at any moment; the user can jump in to play, switch to coach mode or watch mode, and hand back to the sim, then continue.
 - 2026-12-05: **Randomized people:** every player, coach, mascot (1 per team) and crowd member is generated once as a default; the user can re-randomize any of them (single person, a team, or the whole league) from the editors in menus. Not allowed during an active game.
 - 2026-12-05: **Saves:** stored locally, auto-saved after every game, roster/editor change, sim step and franchise milestone, plus manual save slots. See "Save system" below.
+- 2026-12-10: **Repo is public on GitHub.** Public so that AI assistants and collaborators can read the source; see `README.md` for the licence position. Nothing sensitive is committed (no keys, no secrets; `.gitignore` covers `Saves/`, `Library/`, `Logs/`).
 - 2026-12-05: Rosters/teams/leagues also exportable/importable as CSV (opens in Excel or Google Sheets) and JSON.
 
 ## UI rules (non-negotiable)

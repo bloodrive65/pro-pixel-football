@@ -12,7 +12,7 @@ Work directly on `main` for routine development. The owner edits and playtests i
 
 - **Game:** a fun, semi-serious American football sim in the spirit of College Bowl and Legend Bowl. Official title: **Pro Pixel Football**. Pro league only (32 teams, ~53-man rosters), Windows, full controller support.
 - **Engine:** Unity 6 (6000.x), Universal Render Pipeline (URP).
-- **Character art:** Before drawing or reviewing any character, open the [approved No. 28 guide and artwork](Art/Character-Standard/README.md). This overrides earlier character drafts and external style references. Match the matte colors, grouped shading and outline-free silhouette across every role and screen. Original 2D sprites, 3/4 field camera.
+- **Character art:** Open [Character Lineup 02 and No. 28](Art/Character-Standard/README.md), then the [specific role and missing-art list](Art/Character-Standard/Roles/README.md). Lineup 02 controls role variety; No. 28 controls pixel finish, not everyone's body. Preserve original matte, outline-free art. Save each role separately. Do not mark an absent role covered by a general style rule or promote a study without owner approval.
 - **Art tools:** a pixel editor (Aseprite or similar) for sprites; source files in `Art/`, exported PNGs in `Assets/Sprites/`. Blender 5.3 is optional, for reference renders only.
 - **Owner:** bloodrive65 (Bloody Dragon). Company name in Unity: Bloody Dragon.
 

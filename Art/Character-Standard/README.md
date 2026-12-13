@@ -1,6 +1,20 @@
 # Pro Pixel Football: Character art standard
 
-The balanced No. 28 is the approved visual reference for every character. If an earlier draft, a generic “16-bit” description or an outside reference conflicts with it, follow this image.
+**Start with Character Lineup 02.** The owner pointed back to this exact lineup on December 13. It is the reference for how different people belong in the same game. The camera operator, coach, official and spectator are not football players with different hats.
+
+![Character Lineup 02: eight position examples and four non-player roles](Pro-Pixel-Football-Lineup.png)
+
+[Open the role library and missing-art list](Roles/README.md). Each of the 12 people above has a separate transparent reference. Find the closest role first. If the role is missing, record it and make a study before treating it as covered.
+
+## Sidelines and stands | proposed additions
+
+![Role studies with a broadcast mic operator, crew and spectators](Roles/Sidelines-and-stands.png)
+
+The new studies need owner review. The bench player is the same No. 28 from the lineup, not an extra character. Neither board is a Unity capture.
+
+## No. 28 | rendering and identity
+
+The balanced No. 28 is the approved reference for pixel detail, shading and identity across views. It does not prescribe everyone's physique, face, pose or clothing.
 
 ![No. 28, unhelmeted and helmeted](No-28-Balanced.png)
 
@@ -23,9 +37,7 @@ The balanced No. 28 is the approved visual reference for every character. If an 
 
 ## Identity across roles
 
-![Lineup showing different builds and sideline roles](Pro-Pixel-Football-Lineup.png)
-
-Use this study for variety. In the [earlier build study](../Review/Player-builds.png), the owner's instructions override the printed labels: **middle for heavy, right for lean**. Keep even the lean build broad and athletic. Include average builds between them. Use No. 28 for final faces, shading and edges.
+In the [earlier build study](../Review/Player-builds.png), the owner's instructions override the printed labels: **middle for heavy, right for lean**. Keep even the lean player build broad and athletic. Include average builds between them. Use No. 28 for final faces, shading and edges.
 
 For a named player, compare the unhelmeted roster headshot, editor, uniformed lineup, back view, running pose and post-play portrait. Retain skin tone, visible hair, facial hair, proportions, gear and number. Do not substitute a generic teammate. For staff, fans and mascots, translate the same shapes and shading into their own clothes and posture.
 

@@ -10,13 +10,14 @@
 
 | Area | What carries forward |
 |---|---|
-| [Characters and portraits](Character-Standard/README.md) | Balanced No. 28 defines the drawing style for everyone. Keep individuality from headshot to field. |
+| [Characters and portraits](Character-Standard/README.md) | Lineup 02 defines variety by role. Balanced No. 28 defines pixel finish and identity. |
+| [Individual role library](Character-Standard/Roles/README.md) | Player positions, coaches, officials, camera and mic crew, medics, fans, mascot and missing artwork. |
 | [Menus, prompts and type](Menus/README.md) | Dark stadium, clear selection, football-first layout, BoldPixels and EggBoyColor. See the actual glyphs and source files. |
 | [Pre-snap, live play, contact and aftermath](Field.md) | How the same players, turf, camera and broadcast graphics read from one moment to the next. |
 | [Sprite sheets and frame map](Sprites/README.md) | Transparent export from the game renderer. Inspect the implementation, not a replacement art standard. |
 | [Screenshot review](Review/README.md) | All five December 13 references, what failed, and proposed fixes kept separate from approvals. |
 
-![Balanced No. 28, same person with and without helmet](Character-Standard/No-28-Balanced.png)
+![Character Lineup 02, including coaches, broadcast crew, officials and fans](Character-Standard/Pro-Pixel-Football-Lineup.png)
 
 ## What counts as approval
 

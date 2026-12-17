@@ -1,5 +1,7 @@
 # Project status
 
+**Needs review.** 2026-12-17: [PPF-001: One playable rushing down](Development-Milestones/HANDOFF-01.md) is the next exhibition acceptance test. Both runs are unverified. Record results in the [milestone tracker](Development-Milestones/README.md); the feature issue tables below remain separate.
+
 **Proposal, needs review.** 2026-12-14: [Gate 1B](../Art/Proposals/Gate01B/README.md) supersedes the rejected first concept for review only. Compare four visual directions with eight, independently of movement. No engine change, runtime integration, or animation approval.
 
 **Proposal, needs review.** 2026-12-13: [Blender Gate 1](../Art/Proposals/Gate01/README.md), static right-hand carry, No. 24. Separate offline study, not a replacement for approved art or Unity rendering. Await approval before Gate 2 (six running frames), then separate approval before Gate 3 (camera operator on this rig). Mascots, fans and the down marker remain hand-drawn.
